@@ -1,0 +1,1110 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" id="metaTema" content="#f4f4f2">
+<script>
+// Tema claro ou escuro: o que você escolheu no botão; sem escolha, segue o do aparelho. Roda antes de desenhar, para não piscar.
+(function () {
+  var t = null; try { t = localStorage.getItem('pr_tema'); } catch (e) { /* modo privado */ }
+  if (t !== 'light' && t !== 'dark') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
+<title>Receitas · Demoro Games</title>
+<style>
+  /* Cores: a interface é neutra (tinta e cinzas); a cor fica reservada para os dados (séries --s1 a --s8). */
+  :root {
+    color-scheme: light;
+    --plano: #f4f4f2; --sup: #ffffff; --sup2: #f8f8f7; --tinta: #17171a; --tinta2: #5d5d66; --tinta3: #8a8a93;
+    --grade: #ececea; --eixo: #d3d3d0; --borda: rgba(23,23,26,.11); --trilho: #ececea; --selec: rgba(23,23,26,.07);
+    --bom: #006c10; --ruim: #c22f30; --no-ar: #0aac23; --aviso: #fbb315; --aviso-fundo: #fff7e0; --aviso-ic: #a66f00;
+    --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647; --s0: #8f8f8f;
+    --col: #257de0; --col-hoje: #9dc8f7;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --plano: #0c0c0d; --sup: #191919; --sup2: #202022; --tinta: #f0f0f1; --tinta2: #a3a3ab; --tinta3: #74747c;
+    --grade: #2a2a2d; --eixo: #424247; --borda: rgba(255,255,255,.11); --trilho: #27272a; --selec: rgba(255,255,255,.10);
+    --bom: #53c556; --ruim: #eb6263; --no-ar: #0aac23; --aviso: #fbb315; --aviso-fundo: #2b2410; --aviso-ic: #fbb315;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263; --s0: #7a7a7a;
+    --col: #338ced; --col-hoje: #1757ac;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--plano); color: var(--tinta); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; caret-color: var(--tinta); accent-color: var(--tinta); }
+  ::selection { background: color-mix(in srgb, var(--s1) 28%, transparent); }
+  main { max-width: 1120px; margin: 0 auto; padding: 20px max(18px, env(safe-area-inset-left)) 56px max(18px, env(safe-area-inset-right)); }
+  h1 { font-size: 19px; margin: 0; font-weight: 680; letter-spacing: -.02em; }
+  h1 span { color: var(--tinta2); font-weight: 500; }
+  h2 { font-size: 15.5px; margin: 40px 0 4px; font-weight: 660; letter-spacing: -.01em; text-wrap: balance; }
+  h3 { font-size: 15px; margin: 0; font-weight: 650; }
+  .sub { color: var(--tinta2); font-size: 13px; margin: 0 0 14px; max-width: 72ch; }
+  button, input, select { font: inherit; color: inherit; }
+  button { -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
+  .ic { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .ic.cheio { fill: currentColor; stroke: none; }
+  .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* só para leitor de tela */
+
+  /* ---- topo ---- */
+  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding-bottom: 18px; border-bottom: 1px solid var(--grade); }
+  #atualizado { display: flex; align-items: center; gap: 7px; color: var(--tinta2); font-size: 13px; margin-top: 3px; }
+  .ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--no-ar); flex: none; }
+  .ponto.velho { background: var(--aviso); }
+  .topo-botoes { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .alterna { display: inline-flex; background: var(--trilho); border-radius: 9px; padding: 3px; gap: 2px; }
+  .alterna button { border: 0; background: none; padding: 0 12px; border-radius: 6px; cursor: pointer; color: var(--tinta2); min-height: 30px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .alterna button:hover { color: var(--tinta); }
+  .alterna button[aria-pressed="true"] { background: var(--sup); color: var(--tinta); box-shadow: 0 1px 2px rgba(0,0,0,.14); }
+  .alterna.icones button { padding: 0 9px; }
+  .bt-atu { border: 0; background: var(--tinta); color: var(--sup); font-weight: 600; border-radius: 9px; padding: 0 15px 0 12px; min-height: 36px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+  .bt-atu:hover { opacity: .88; }
+  .bt-atu:disabled { opacity: .7; cursor: progress; }
+  .msg-atu { font-size: 13px; color: var(--tinta2); margin-top: 10px; }
+  .msg-atu:empty { display: none; }
+
+  .faixa { display: flex; gap: 10px; align-items: flex-start; background: var(--aviso-fundo); border-radius: 10px; padding: 11px 14px; margin-top: 14px; font-size: 13.5px; }
+  .faixa .ic { color: var(--aviso-ic); margin-top: 2px; }
+  .nota { color: var(--tinta2); font-size: 13px; margin: 14px 0 0; max-width: 92ch; }
+
+  /* ---- cartões e blocos ---- */
+  .card { background: var(--sup); border: 1px solid var(--borda); border-radius: 12px; padding: 16px; min-width: 0; }
+  .card.largo { grid-column: 1 / -1; }
+  .grade2 { display: grid; gap: 12px; grid-template-columns: 1fr; }
+  @media (min-width: 760px) { .grade2 { grid-template-columns: 1fr 1fr; } }
+
+  .tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 20px; }
+  @media (min-width: 760px) { .tiles { grid-template-columns: repeat(4, 1fr); } }
+  .tile { text-align: left; background: var(--sup); border: 1px solid var(--borda); border-radius: 12px; padding: 14px 16px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .tile:hover { border-color: var(--eixo); }
+  .tile[aria-pressed="true"] { border-color: var(--tinta); box-shadow: inset 0 0 0 1px var(--tinta); }
+  .tile .rot { font-size: 12.5px; color: var(--tinta2); display: flex; flex-direction: column; margin-bottom: 6px; white-space: nowrap; }
+  .tile .rot b { color: var(--tinta); font-weight: 600; font-size: 13.5px; }
+  .tile .v1 { font-size: 24px; font-weight: 670; letter-spacing: -.025em; line-height: 1.2; white-space: nowrap; }
+  .tile .v2 { font-size: 14px; color: var(--tinta2); white-space: nowrap; }
+  .tile .delta { font-size: 12.5px; color: var(--tinta2); min-height: 18px; margin-top: 4px; }
+  .var { display: inline-flex; align-items: center; gap: 3px; font-weight: 600; }
+  .var .ic { width: 10px; height: 10px; }
+  .up { color: var(--bom); } .down { color: var(--ruim); }
+  @media (max-width: 380px) { .tile .v1 { font-size: 20px; } }
+
+  .topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .topo .tot { text-align: right; white-space: nowrap; }
+  .topo .tot b { font-size: 18px; font-weight: 660; letter-spacing: -.015em; }
+  .topo .tot span { display: block; color: var(--tinta2); font-size: 13px; }
+  .plat { color: var(--tinta2); font-size: 12.5px; margin-top: 2px; }
+  .seg { display: flex; gap: 2px; height: 8px; margin: 14px 0 8px; }
+  .seg i { display: block; min-width: 3px; border-radius: 4px; }
+  .seg.vazio { background: var(--trilho); border-radius: 4px; }
+  ul.fontes { list-style: none; margin: 0; padding: 0; }
+  ul.fontes li { display: grid; grid-template-columns: 10px 1fr auto auto; gap: 4px 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--grade); }
+  ul.fontes li:first-child { border-top: 0; }
+  .sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex: none; }
+  .pct { color: var(--tinta2); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .val { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .val small { display: block; color: var(--tinta2); font-size: 12px; }
+  .vazio-txt { color: var(--tinta2); font-size: 13.5px; padding: 6px 0 0; }
+
+  /* ---- botões de escolha ---- */
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 12px; }
+  .chips button { border: 1px solid var(--borda); background: var(--sup); border-radius: 8px; padding: 0 12px; cursor: pointer; min-height: 32px; color: var(--tinta2); display: inline-flex; align-items: center; white-space: nowrap; }
+  .chips button:hover { color: var(--tinta); border-color: var(--eixo); }
+  .chips button[aria-pressed="true"] { background: var(--selec); border-color: var(--tinta); color: var(--tinta); }
+
+  /* ---- tabelas simples (Painel) ---- */
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: right; font-weight: 500; color: var(--tinta2); font-size: 12.5px; padding: 4px 0 6px 10px; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; padding-left: 0; }
+  td { text-align: right; padding: 8px 0 8px 10px; border-top: 1px solid var(--grade); font-variant-numeric: tabular-nums; white-space: nowrap; vertical-align: top; }
+  td:first-child { white-space: normal; }
+  td .nome { display: inline-flex; gap: 8px; align-items: baseline; }
+  td .nome .sw { transform: translateY(1px); }
+  tr.total td { font-weight: 600; }
+  .barra { height: 4px; border-radius: 2px; margin: 4px 0 0 auto; min-width: 2px; }
+  td small { display: block; color: var(--tinta2); font-size: 11.5px; }
+  .pilula { display: inline-block; font-size: 11px; line-height: 1.5; padding: 0 6px; border-radius: 999px; background: var(--trilho); color: var(--tinta2); margin-left: 6px; vertical-align: 1px; }
+  .dsem { color: var(--tinta2); display: inline-block; min-width: 2.7em; }
+
+  /* ---- gráfico dia a dia ---- */
+  .grafico { position: relative; margin-top: 8px; }
+  .plot { position: relative; height: 180px; margin-left: 46px; border-bottom: 1px solid var(--eixo); }
+  .plot .linha { position: absolute; left: 0; right: 0; border-top: 1px solid var(--grade); }
+  .plot .linha span { position: absolute; right: 100%; margin-right: 6px; transform: translateY(-50%); font-size: 11.5px; color: var(--tinta2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .cols { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 2px; }
+  .cols button { flex: 1 1 0; min-width: 0; height: 100%; border: 0; background: none; padding: 0; display: flex; align-items: flex-end; justify-content: center; cursor: pointer; }
+  .cols button i { display: block; width: 100%; max-width: 24px; background: var(--col); border-radius: 4px 4px 0 0; min-height: 0; }
+  .cols button.hoje i { background: var(--col-hoje); }
+  .cols button:hover i, .cols button:focus-visible i { filter: brightness(.88); }
+  .eixo-x { margin-left: 46px; display: flex; gap: 2px; font-size: 11.5px; color: var(--tinta2); padding-top: 4px; }
+  .eixo-x span { flex: 1 1 0; min-width: 0; white-space: nowrap; display: flex; justify-content: center; }
+  .eixo-x span:last-child { justify-content: flex-end; }
+  .legenda { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--tinta2); margin-top: 12px; }
+  .legenda span { display: inline-flex; gap: 6px; align-items: center; }
+  details { margin-top: 10px; } summary { cursor: pointer; color: var(--tinta2); font-size: 13px; padding: 6px 0; }
+
+  #dica { position: fixed; z-index: 10; pointer-events: none; background: var(--tinta); color: var(--sup); font-size: 12.5px; line-height: 1.4; padding: 7px 10px; border-radius: 8px; white-space: pre-line; max-width: 260px; display: none; box-shadow: 0 6px 18px -4px rgba(0,0,0,.35); }
+
+  /* ---- rodapé ---- */
+  footer { margin-top: 44px; border-top: 1px solid var(--grade); padding-top: 16px; color: var(--tinta2); font-size: 12.5px; }
+  footer > div b { color: var(--tinta); font-weight: 600; font-size: 13px; }
+  .estado { list-style: none; margin: 10px 0 0; padding: 0; font-size: 13px; color: var(--tinta2); }
+  .estado li { display: flex; gap: 8px; padding: 4px 0; align-items: flex-start; }
+  .estado .ic { margin-top: 2px; color: var(--tinta3); }
+  .estado .ok .ic { color: var(--bom); } .estado .falha .ic { color: var(--ruim); }
+  .estado b { color: var(--tinta); font-weight: 600; }
+  #rodape { max-width: 92ch; }
+
+  /* ---- porta (página publicada, sem a chave) ---- */
+  #porta { max-width: 400px; margin: 16vh auto 0; padding: 0 20px; text-align: center; }
+  #porta input { width: 100%; padding: 0 12px; min-height: 44px; border-radius: 10px; border: 1px solid var(--eixo); background: var(--sup); margin: 16px 0 10px; }
+  #porta button { width: 100%; min-height: 44px; border-radius: 10px; border: 0; background: var(--tinta); color: var(--sup); font-weight: 600; cursor: pointer; }
+  #porta .erro { color: var(--ruim); min-height: 20px; font-size: 13.5px; }
+
+  /* ---- ícones dos jogos (vêm da loja) ---- */
+  .ico-jogo { width: 22px; height: 22px; border-radius: 22%; object-fit: cover; vertical-align: -5px; margin-right: 8px; flex: none; }
+  .ico-jogo.g { width: 36px; height: 36px; margin-right: 10px; vertical-align: middle; }
+  h3.com-icone { display: flex; align-items: center; }
+  .chips .ico-jogo { width: 18px; height: 18px; margin-right: 6px; vertical-align: middle; }
+
+  /* ---- visão Tabela: filtros ---- */
+  .filtros { display: grid; gap: 16px 32px; margin-top: 20px; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 900px) { .filtros { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); } }
+  .fcol { display: grid; gap: 14px; align-content: start; min-width: 0; }
+  .filtros .rot { font-size: 12px; font-weight: 500; color: var(--tinta2); margin-bottom: 6px; display: block; }
+  .filtros .chips { margin: 0; }
+  .datas, .selects { display: flex; gap: 10px; flex-wrap: wrap; }
+  .datas label, .selects label { font-size: 12px; font-weight: 500; color: var(--tinta2); display: flex; flex-direction: column; gap: 6px; flex: 1 1 130px; min-width: 0; }
+  .filtros input[type=date], .filtros select { color: var(--tinta); background: var(--sup); border: 1px solid var(--eixo); border-radius: 8px; padding: 0 10px; min-height: 36px; width: 100%; font-size: 14px; font-weight: 400; }
+  .filtros input[type=date]:hover, .filtros select:hover { border-color: var(--tinta3); }
+
+  /* ---- visão Tabela: resumo e tabela ---- */
+  .tb-resumo { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 36px; margin: 26px 0 12px; }
+  .r-pri b { display: block; font-size: 26px; font-weight: 680; letter-spacing: -.025em; line-height: 1.15; }
+  .r-pri span { font-size: 13.5px; color: var(--tinta2); }
+  .r-itens { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 0; }
+  .r-itens dt { font-size: 12px; color: var(--tinta2); }
+  .r-itens dd { margin: 0; font-size: 14.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .card.tb-rolo { padding: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: var(--eixo) transparent; }
+  #tb { min-width: 100%; width: max-content; font-size: 13.5px; }
+  #tb td { padding: 10px 14px; white-space: nowrap; }
+  #tb th { padding: 0; border-bottom: 1px solid var(--grade); background: var(--sup2); }
+  #tb th button { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: flex-end; gap: 4px; width: 100%; padding: 10px 14px; cursor: pointer; font-size: 12px; font-weight: 550; color: var(--tinta2); white-space: nowrap; }
+  #tb th.esq button { justify-content: flex-start; }
+  #tb th button:hover { color: var(--tinta); }
+  #tb th button:disabled { cursor: default; }
+  #tb th[aria-sort] button { color: var(--tinta); }
+  #tb th button .ic { width: 12px; height: 12px; opacity: 0; }
+  #tb th button:hover .ic { opacity: .45; }
+  #tb th[aria-sort] button .ic { opacity: 1; }
+  #tb th button:focus-visible { outline: 2px solid var(--tinta); outline-offset: -2px; }
+  #tb .esq { text-align: left; }
+  #tb th:first-child, #tb td:first-child { position: sticky; left: 0; z-index: 1; box-shadow: 1px 0 0 var(--grade); }
+  #tb td:first-child { background: var(--sup); }
+  #tb tbody tr:first-child td { border-top: 0; }
+  #tb tbody tr:hover td { background: var(--sup2); }
+  #tb tfoot td { font-weight: 650; border-top: 1px solid var(--eixo); background: var(--sup2); }
+  #tb tfoot tr + tr td { font-weight: 400; color: var(--tinta2); border-top: 1px solid var(--grade); }
+  #tb .pctbar { height: 4px; border-radius: 2px; background: var(--s1); margin: 4px 0 0 auto; min-width: 2px; }
+  #tb .nd { color: var(--tinta3); }
+  .acoes { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+  .acoes button { border: 1px solid var(--borda); background: var(--sup); border-radius: 8px; padding: 0 13px 0 11px; cursor: pointer; min-height: 34px; display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; }
+  .acoes button:hover { border-color: var(--eixo); background: var(--sup2); }
+  .acoes span { color: var(--tinta2); font-size: 13px; }
+
+  @media (max-width: 640px) {
+    main { padding-top: 16px; }
+    header { padding-bottom: 14px; }
+    .topo-botoes { width: 100%; }
+    .bt-atu { margin-left: auto; }
+    .card { padding: 14px; }
+    .r-pri b { font-size: 23px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .bt-atu:disabled .ic { animation: gira .9s linear infinite; }
+    .alterna button, .chips button, .acoes button, .tile, .bt-atu { transition: background-color .14s ease, border-color .14s ease, color .14s ease, opacity .14s ease; }
+  }
+  @keyframes gira { to { transform: rotate(360deg); } }
+  #tb tfoot td:first-child { background: var(--sup2); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-atualizar" viewBox="0 0 16 16"><path d="M13.3 8a5.3 5.3 0 1 1-1.55-3.75"/><path d="M13.4 2.2v3.1h-3.1"/></symbol>
+  <symbol id="i-sol" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.9"/><path d="M8 1.4v1.5M8 13.1v1.5M1.4 8h1.5M13.1 8h1.5M3.3 3.3l1.1 1.1M11.6 11.6l1.1 1.1M3.3 12.7l1.1-1.1M11.6 4.4l1.1-1.1"/></symbol>
+  <symbol id="i-lua" viewBox="0 0 16 16"><path d="M13.4 9.6A5.6 5.6 0 0 1 6.4 2.6a5.6 5.6 0 1 0 7 7z"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2"/><path d="M5.3 8.2l1.8 1.8 3.6-3.9"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2"/><path d="M8 4.8v3.7M8 11v.1"/></symbol>
+  <symbol id="i-espera" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2" stroke-dasharray="2.2 2.6"/></symbol>
+  <symbol id="i-sobe" viewBox="0 0 16 16"><path d="M8 3l5.5 9.5h-11z"/></symbol>
+  <symbol id="i-desce" viewBox="0 0 16 16"><path d="M8 13L2.5 3.5h11z"/></symbol>
+  <symbol id="i-igual" viewBox="0 0 16 16"><path d="M3 5.6h10v1.6H3zM3 8.8h10v1.6H3z"/></symbol>
+  <symbol id="i-ord-desc" viewBox="0 0 16 16"><path d="M3.5 6l4.5 4.5L12.5 6"/></symbol>
+  <symbol id="i-ord-asc" viewBox="0 0 16 16"><path d="M3.5 10.5L8 6l4.5 4.5"/></symbol>
+  <symbol id="i-copiar" viewBox="0 0 16 16"><rect x="5.2" y="5.2" width="8.3" height="8.3" rx="1.6"/><path d="M10.8 2.5H4.1A1.6 1.6 0 0 0 2.5 4.1v6.7"/></symbol>
+  <symbol id="i-baixar" viewBox="0 0 16 16"><path d="M8 2.3v7.9M4.7 7.1L8 10.4l3.3-3.3M2.8 13.5h10.4"/></symbol>
+</defs></svg>
+<div id="porta" hidden>
+  <h1>Receitas · Demoro Games</h1>
+  <p class="sub" id="portaTexto" style="margin-top:12px">Este painel é privado. Abra pelo seu link secreto ou cole a chave abaixo.</p>
+  <input id="portaChave" type="password" autocomplete="off" placeholder="Chave do painel" aria-label="Chave do painel">
+  <button id="portaEntrar">Abrir painel</button>
+  <p class="erro" id="portaErro"></p>
+</div>
+
+<main id="painel" hidden>
+  <header>
+    <div>
+      <h1>Receitas <span>· Demoro Games</span></h1>
+      <div id="atualizado"></div>
+    </div>
+    <div class="topo-botoes">
+      <div class="alterna" role="group" aria-label="Modo de ver">
+        <button data-vista="tabela">Tabela</button><button data-vista="painel">Painel</button>
+      </div>
+      <div class="alterna" role="group" aria-label="Moeda principal">
+        <button data-moeda="USD">US$</button><button data-moeda="BRL">R$</button>
+      </div>
+      <div class="alterna icones" role="group" aria-label="Tema">
+        <button data-tema="light" aria-label="Tema claro" title="Tema claro"><svg class="ic" aria-hidden="true"><use href="#i-sol"/></svg></button><button data-tema="dark" aria-label="Tema escuro" title="Tema escuro"><svg class="ic" aria-hidden="true"><use href="#i-lua"/></svg></button>
+      </div>
+      <button id="btAtualizar" class="bt-atu" type="button"><svg class="ic" aria-hidden="true"><use href="#i-atualizar"/></svg><span>Atualizar</span></button>
+    </div>
+  </header>
+  <div id="msgAtu" class="msg-atu" role="status"></div>
+  <div id="avisos"></div>
+
+  <div id="vistaTabela" hidden>
+    <div class="card filtros">
+      <div class="fcol">
+      <div>
+        <span class="rot">Mostrar</span>
+        <div class="alterna" role="group" aria-label="O que mostrar">
+          <button data-modo="receita">Receita</button><button data-modo="downloads">Downloads</button><button data-modo="retencao">Retenção</button><button data-modo="investimento">Investimento</button>
+        </div>
+      </div>
+      <div>
+        <span class="rot">Período</span>
+        <div class="chips" role="group" aria-label="Período">
+          <button data-preset="hoje">Hoje</button><button data-preset="ontem">Ontem</button><button data-preset="d7">7 dias</button><button data-preset="d30">30 dias</button><button data-preset="mes">Este mês</button><button data-preset="mesAnt">Mês passado</button><button data-preset="tudo">Tudo</button>
+        </div>
+      </div>
+      <div class="datas">
+        <label>De <input type="date" id="tbDe"></label>
+        <label>Até <input type="date" id="tbAte"></label>
+      </div>
+      </div>
+      <div class="fcol">
+      <div>
+        <span class="rot">Uma linha para cada (pode marcar vários)</span>
+        <div class="chips" role="group" aria-label="Linhas da tabela">
+          <button data-dim="d">Dia</button><button data-dim="j">Jogo</button><button data-dim="p">Plataforma</button><button data-dim="f" data-so="receita">Fonte</button><button data-dim="fm" data-so="receita">Formato</button><button data-dim="camp" data-so="investimento">Campanha</button>
+        </div>
+      </div>
+      <div>
+        <span class="rot">Jogo</span>
+        <div class="chips" id="tbJogos" role="group" aria-label="Jogo"></div>
+      </div>
+      <div class="selects">
+        <label data-so="receita">Fonte <select id="tbF" data-filtro="f"></select></label>
+        <label>Plataforma <select id="tbP" data-filtro="p"></select></label>
+        <label data-so="receita">Formato <select id="tbFm" data-filtro="fm"></select></label>
+      </div>
+      </div>
+    </div>
+    <div class="tb-resumo" id="tbResumo"></div>
+    <div class="card tb-rolo"><table id="tb"></table></div>
+    <div class="acoes">
+      <button id="tbCopiar"><svg class="ic" aria-hidden="true"><use href="#i-copiar"/></svg>Copiar para a planilha</button><button id="tbCsv"><svg class="ic" aria-hidden="true"><use href="#i-baixar"/></svg>Baixar CSV</button><span id="tbMsg" role="status"></span>
+    </div>
+    <p class="nota" id="tbNota"></p>
+  </div>
+
+  <div id="vistaPainel">
+  <section class="tiles" id="tiles" aria-label="Totais por período"></section>
+  <p class="nota" id="notaEstimativa"></p>
+
+  <h2>Por jogo e fonte</h2>
+  <p class="sub" id="subJogo"></p>
+  <div class="grade2" id="porJogo"></div>
+
+  <h2>Por formato e rede de anúncio</h2>
+  <p class="sub" id="subFormato"></p>
+  <div class="chips" id="chipsJogo" role="group" aria-label="Jogo"></div>
+  <div class="grade2" id="porFormato"></div>
+
+  <h2>Compras dentro do app</h2>
+  <p class="sub" id="subCompras"></p>
+  <div id="compras"></div>
+
+  <h2>Dia a dia</h2>
+  <p class="sub" id="subDias"></p>
+  <div class="card" id="dias"></div>
+  </div>
+
+  <footer>
+    <div><b>De onde vêm os números</b></div>
+    <ul class="estado" id="estado"></ul>
+    <p id="rodape"></p>
+  </footer>
+</main>
+<div id="dica" role="tooltip"></div>
+
+<script>
+'use strict';
+const $ = (s) => document.querySelector(s);
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ic = (nome, extra = '') => `<svg class="ic ${extra}" aria-hidden="true"><use href="#i-${nome}"/></svg>`; // ícone desenhado (ver os <symbol> no começo da página)
+// variação em %: seta para cima (verde), para baixo (vermelho) ou igual; o sinal vem do ícone e do texto, não só da cor
+const variacaoHtml = (pc, casas = 0) => { const s = pc >= 0.5 ? 'up' : pc <= -0.5 ? 'down' : ''; return `<span class="var ${s}">${ic(s === 'up' ? 'sobe' : s === 'down' ? 'desce' : 'igual', 'cheio')}${Math.abs(pc).toLocaleString('pt-BR', { maximumFractionDigits: casas })}%<span class="so-leitor"> ${s === 'up' ? 'a mais' : s === 'down' ? 'a menos' : 'igual'}</span></span>`; };
+const diaHtml = (iso, curto) => `<span class="dsem">${diaSemana(iso)}</span>${curto}${D && iso === D.hoje ? '<span class="pilula">parcial</span>' : ''}`;
+const guarda = { ler: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, por: (k, v) => { try { localStorage.setItem(k, v); } catch { /* modo privado */ } } };
+
+let D = null, modo = null, ultimaBusca = 0;
+let periodo = guarda.ler('pr_periodo') || 'hoje';
+let moeda = guarda.ler('pr_moeda');
+let jogoFormato = 'todos';
+let vista = guarda.ler('pr_vista') || 'tabela';
+// estado da visão Tabela (fica guardado no aparelho)
+const TB = { modo: 'receita', preset: 'd7', de: '', ate: '', dims: ['d', 'f'], dimsD: ['d', 'j'], dimsR: ['d', 'j'], dimsI: ['d', 'j'], j: '', f: '', p: '', fm: '', col: '', dir: -1, colD: '', dirD: -1, colR: '', dirR: -1, colI: '', dirI: -1 };
+const SUFIXO = { receita: '', downloads: 'D', retencao: 'R', investimento: 'I' }; // cada modo da Tabela guarda as suas escolhas (linhas e ordenação)
+try { Object.assign(TB, JSON.parse(guarda.ler('pr_tabela') || '{}')); } catch { /* fica o padrão */ }
+const salvarTB = () => guarda.por('pr_tabela', JSON.stringify(TB));
+
+// ---------- datas ----------
+const somaDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const dm = (iso) => iso.slice(8, 10) + '/' + iso.slice(5, 7);
+const SEMANA = ['dom.', 'seg.', 'ter.', 'qua.', 'qui.', 'sex.', 'sáb.'];
+const diaSemana = (iso) => SEMANA[new Date(iso + 'T12:00:00Z').getUTCDay()];
+function periodos(hoje) {
+  const inicioMes = hoje.slice(0, 8) + '01';
+  const fimMesAnt = somaDias(inicioMes, -1), inicioMesAnt = fimMesAnt.slice(0, 8) + '01';
+  let igualMesAnt = inicioMesAnt.slice(0, 8) + hoje.slice(8, 10);
+  if (igualMesAnt > fimMesAnt) igualMesAnt = fimMesAnt;
+  return {
+    hoje: { nome: 'Hoje', de: hoje, ate: hoje, faixa: dm(hoje) + ' · parcial' },
+    ontem: { nome: 'Ontem', de: somaDias(hoje, -1), ate: somaDias(hoje, -1), faixa: dm(somaDias(hoje, -1)), ant: [somaDias(hoje, -2), somaDias(hoje, -2)], antNome: 'anteontem' },
+    // igual ao "Últimos 7 dias" do AdMob: sete dias fechados, terminando ontem (hoje fica de fora)
+    d7: { nome: '7 dias', de: somaDias(hoje, -7), ate: somaDias(hoje, -1), faixa: dm(somaDias(hoje, -7)) + ' a ' + dm(somaDias(hoje, -1)), ant: [somaDias(hoje, -14), somaDias(hoje, -8)], antNome: '7 dias antes' },
+    mes: { nome: 'Mês atual', de: inicioMes, ate: hoje, faixa: dm(inicioMes) + ' a ' + dm(hoje), ant: [inicioMesAnt, igualMesAnt], antNome: '01–' + dm(igualMesAnt) },
+  };
+}
+
+// ---------- números ----------
+const fUSD = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'USD' });
+const fBRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+const fInt = new Intl.NumberFormat('pt-BR');
+const dolar = (v) => fUSD.format(v).replace(/ /g, ' ');
+const real = (v) => fBRL.format(v).replace(/ /g, ' ');
+const v1 = (s) => (moeda === 'BRL' ? real(s.brl) : dolar(s.usd));   // moeda principal
+const v2 = (s) => (moeda === 'BRL' ? dolar(s.usd) : real(s.brl));   // a outra
+const num1 = (s) => (moeda === 'BRL' ? s.brl : s.usd);
+function somar(linhas) { const s = { usd: 0, brl: 0, imp: 0, un: 0 }; for (const l of linhas) { s.usd += l.usd; s.brl += l.brl; s.imp += l.imp || 0; s.un += l.un || 0; } return s; }
+const entre = (de, ate) => D.linhas.filter((l) => l.d >= de && l.d <= ate);
+// ícone do jogo (endereço que o coletor pegou na loja); se a imagem não carregar, some e fica só o nome
+function iconeDe(id, grande) {
+  const j = D.jogos.find((x) => x.id === id);
+  return j && j.icone ? `<img class="ico-jogo${grande ? ' g' : ''}" src="${esc(j.icone)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
+}
+const ecpm = (s) => (s.imp > 0 ? { usd: s.usd / s.imp * 1000, brl: s.brl / s.imp * 1000 } : null);
+
+// ---------- fontes: ordem e cor fixas por nome (a cor acompanha a fonte, não a posição) ----------
+const nomeFonte = (l) => (l.t === 'c' ? 'Compras · ' + l.f : l.f);
+const CONHECIDAS = [[/^compras · app store/i, 5, 90], [/^compras · google play/i, 6, 91], [/admob/i, 1, 0], [/meta|facebook/i, 2, 1], [/applovin/i, 3, 2], [/pangle/i, 4, 3]];
+let coresExtras = {};
+function prepararCores() {
+  coresExtras = {};
+  const outras = [...new Set(D.linhas.map(nomeFonte))].filter((n) => !CONHECIDAS.some(([re]) => re.test(n))).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  outras.forEach((n, i) => { coresExtras[n] = i < 2 ? 7 + i : 0; });
+}
+function infoFonte(nome) {
+  const c = CONHECIDAS.find(([re]) => re.test(nome));
+  if (c) return { cor: `var(--s${c[1]})`, ordem: c[2] };
+  return { cor: `var(--s${coresExtras[nome] ?? 0})`, ordem: 10 };
+}
+function porFonte(linhas) {
+  const m = new Map();
+  for (const l of linhas) { const n = nomeFonte(l); if (!m.has(n)) m.set(n, []); m.get(n).push(l); }
+  return [...m].map(([nome, ls]) => ({ nome, ...infoFonte(nome), s: somar(ls) }))
+    .sort((a, b) => a.ordem - b.ordem || a.nome.localeCompare(b.nome, 'pt-BR'));
+}
+
+// ---------- desenho ----------
+function desenhar() {
+  if (!D) return;
+  if (!moeda) moeda = D.moedaConta === 'BRL' ? 'BRL' : 'USD';
+  prepararCores();
+  const P = periodos(D.hoje);
+  if (!P[periodo]) periodo = 'hoje';
+  const p = P[periodo];
+  const doPeriodo = entre(p.de, p.ate);
+  document.querySelectorAll('[data-moeda]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.moeda === moeda)));
+  document.querySelectorAll('[data-vista]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vista === vista)));
+  $('#vistaTabela').hidden = vista !== 'tabela';
+  $('#vistaPainel').hidden = vista === 'tabela';
+  desenharRelogio();
+  desenharAvisos();
+  desenharEstado();
+  if (vista === 'tabela') { desenharTabela(); return; }
+
+  // totais por período
+  $('#tiles').innerHTML = Object.entries(P).map(([id, q]) => {
+    const s = somar(entre(q.de, q.ate));
+    const investido = somar((D.custos || []).filter((l) => l.d >= q.de && l.d <= q.ate));
+    let delta = '';
+    if (q.ant) {
+      const a = somar(entre(q.ant[0], q.ant[1]));
+      if (a.usd > 0.005) {
+        const pc = (s.usd - a.usd) / a.usd * 100;
+        const sinal = pc >= 0.5 ? 'up' : pc <= -0.5 ? 'down' : '';
+        delta = `${variacaoHtml(pc)} vs. ${esc(q.antNome)}`;
+      }
+    }
+    return `<button class="tile" data-periodo="${id}" aria-pressed="${id === periodo}">
+      <span class="rot"><b>${q.nome}</b><span>${q.faixa}</span></span>
+      <span class="v1">${v1(s)}</span><span class="v2">${v2(s)}</span>${investido.usd > 0 ? `<span class="v2">investido ${v1(investido)}</span>` : ''}<span class="delta">${delta}</span></button>`;
+  }).join('');
+  $('#notaEstimativa').innerHTML = '<b style="color:var(--tinta)">Os números de hoje são estimativas e mudam ao longo do dia.</b> Os anúncios chegam do AdMob com algumas horas de atraso; as compras nas lojas chegam no dia seguinte. Toque num período para ver os detalhes abaixo.';
+
+  // por jogo e fonte
+  $('#subJogo').textContent = `${p.nome} (${p.faixa}). Soma geral primeiro, depois cada jogo.`;
+  const baixados = (jogo) => (D.instalacoes || []).filter((l) => l.d >= p.de && l.d <= p.ate && (!jogo || l.j === jogo)).reduce((x, l) => x + l.novos, 0);
+  const cartao = (titulo, linhas, largo, icone = '', jogo = '') => {
+    const novos = baixados(jogo);
+    const gasto = somar((D.custos || []).filter((l) => l.d >= p.de && l.d <= p.ate && (!jogo || l.j === jogo)));
+    const tot = somar(linhas), fontes = porFonte(linhas);
+    const positivo = fontes.reduce((x, f) => x + Math.max(0, f.s.usd), 0);
+    const plat = ['android', 'ios'].map((k) => [k === 'ios' ? 'iOS' : 'Android', somar(linhas.filter((l) => l.p === k))]).filter(([, s]) => Math.abs(s.usd) > 0.000001);
+    const barra = positivo > 0
+      ? `<div class="seg" role="img" aria-label="Divisão da receita por fonte">${fontes.filter((f) => f.s.usd > 0).map((f) => `<i style="flex:${f.s.usd / positivo} 1 0;background:${f.cor}" data-dica="${esc(f.nome)}\n${v1(f.s)} · ${v2(f.s)}\n${(f.s.usd / positivo * 100).toFixed(0)}% do total"></i>`).join('')}</div>`
+      : '<div class="seg vazio"></div>';
+    const itens = fontes.length ? `<ul class="fontes">${fontes.map((f) => `<li><span class="sw" style="background:${f.cor}"></span><span>${esc(f.nome)}</span>
+        <span class="pct">${positivo > 0 ? (Math.max(0, f.s.usd) / positivo * 100).toFixed(0) + '%' : ''}</span>
+        <span class="val">${v1(f.s)}<small>${v2(f.s)}</small></span></li>`).join('')}</ul>` : '<div class="vazio-txt">Sem receita neste período.</div>';
+    return `<article class="card${largo ? ' largo' : ''}"><div class="topo"><div><h3 class="com-icone">${icone}${esc(titulo)}</h3>
+      <div class="plat">${[...plat.map(([n, s]) => `${n} ${v1(s)}`), ...(novos ? [`${fInt.format(novos)} ${novos === 1 ? 'download novo' : 'downloads novos'}`] : []), ...(gasto.usd > 0 ? [`investido em anúncios ${v1(gasto)}`] : [])].join(' · ')}</div></div>
+      <div class="tot"><b>${v1(tot)}</b><span>${v2(tot)}</span></div></div>${barra}${itens}</article>`;
+  };
+  $('#porJogo').innerHTML = cartao('Todos os jogos', doPeriodo, true) + D.jogos.map((j) => cartao(j.nome, doPeriodo.filter((l) => l.j === j.id), false, iconeDe(j.id, true), j.id)).join('');
+
+  // por formato e rede
+  $('#subFormato').textContent = `${p.nome} (${p.faixa}). eCPM = receita a cada mil impressões; quanto maior, melhor a rede paga naquele formato.`;
+  $('#chipsJogo').innerHTML = [{ id: 'todos', nome: 'Todos' }, ...D.jogos].map((j) => `<button data-jogo="${esc(j.id)}" aria-pressed="${j.id === jogoFormato}">${iconeDe(j.id)}${esc(j.nome)}</button>`).join('');
+  const anuncios = doPeriodo.filter((l) => l.t === 'a' && (jogoFormato === 'todos' || l.j === jogoFormato));
+  const ORDEM_FM = ['Banner', 'Tela cheia', 'Premiado'];
+  const formatos = [...new Set(anuncios.map((l) => l.fm || 'Outro'))].sort((a, b) => ((ORDEM_FM.indexOf(a) + 1) || 9) - ((ORDEM_FM.indexOf(b) + 1) || 9) || a.localeCompare(b, 'pt-BR'));
+  $('#porFormato').innerHTML = formatos.length ? formatos.map((fm) => {
+    const ls = anuncios.filter((l) => (l.fm || 'Outro') === fm), fontes = porFonte(ls), tot = somar(ls);
+    const maior = Math.max(0, ...fontes.map((f) => (ecpm(f.s) ? num1(ecpm(f.s)) : 0)));
+    const linha = (nome, s, cor, total) => {
+      const e = ecpm(s);
+      return `<tr class="${total ? 'total' : ''}"><td><span class="nome">${cor ? `<span class="sw" style="background:${cor}"></span>` : ''}${esc(nome)}</span></td>
+        <td>${fInt.format(s.imp)}</td>
+        <td>${e ? v1(e) : '–'}${e && !total && maior > 0 ? `<div class="barra" style="width:${Math.max(3, num1(e) / maior * 100)}%;background:${cor}"></div>` : ''}</td>
+        <td>${v1(s)}<small>${v2(s)}</small></td></tr>`;
+    };
+    return `<article class="card"><h3>${esc(fm)}</h3><table><thead><tr><th>Rede</th><th>Impressões</th><th>eCPM</th><th>Receita</th></tr></thead><tbody>
+      ${fontes.map((f) => linha(f.nome, f.s, f.cor)).join('')}${fontes.length > 1 ? linha('Todas as redes', tot, '', true) : ''}</tbody></table></article>`;
+  }).join('') : '<div class="card largo"><div class="vazio-txt">Sem anúncios exibidos neste período.</div></div>';
+
+  // compras por produto
+  const compras = doPeriodo.filter((l) => l.t === 'c');
+  $('#subCompras').textContent = `${p.nome} (${p.faixa}). Valor líquido estimado, já sem a parte da loja.`;
+  const nomeJogo = Object.fromEntries(D.jogos.map((j) => [j.id, j.nome]));
+  const prod = new Map();
+  for (const l of compras) { const k = [l.it, l.j, l.f].join('|'); if (!prod.has(k)) prod.set(k, []); prod.get(k).push(l); }
+  const lojas = [['apple', 'App Store'], ['play', 'Google Play']].filter(([k]) => D.fontes[k]);
+  const pendentes = lojas.filter(([k]) => !D.fontes[k].ok && D.fontes[k].pendente).map(([, n]) => n);
+  $('#compras').innerHTML = prod.size ? `<div class="card"><table><thead><tr><th>Produto</th><th>Unidades</th><th>Líquido</th></tr></thead><tbody>${
+    [...prod.values()].map((ls) => ({ l: ls[0], s: somar(ls) })).sort((a, b) => b.s.usd - a.s.usd).map(({ l, s }) => `<tr><td>${esc(l.it)}<small>${esc(nomeJogo[l.j] || l.j)} · ${esc(l.f)}</small></td><td>${fInt.format(s.un)}</td><td>${v1(s)}<small>${v2(s)}</small></td></tr>`).join('')
+  }<tr class="total"><td>Total</td><td>${fInt.format(somar(compras).un)}</td><td>${v1(somar(compras))}<small>${v2(somar(compras))}</small></td></tr></tbody></table></div>`
+    : `<div class="card"><div class="vazio-txt">${!lojas.length ? 'As compras não estão ligadas neste painel.' : pendentes.length === lojas.length ? 'As lojas ainda não foram ligadas ao painel (' + pendentes.join(' e ') + '). Veja o rodapé.' : 'Nenhuma compra registrada neste período' + (pendentes.length ? ' (' + pendentes.join(' e ') + ' ainda não ligada).' : '.')}</div></div>`;
+
+  desenharDias();
+  desenharEstado();
+}
+
+function desenharDias() {
+  const primeiro = D.linhas.length ? D.linhas[0].d : D.hoje;
+  let de = somaDias(D.hoje, -29); if (de < primeiro) de = primeiro < D.hoje ? primeiro : somaDias(D.hoje, -6);
+  const dias = []; for (let d = de; d <= D.hoje; d = somaDias(d, 1)) dias.push(d);
+  const porDia = dias.map((d) => { const ls = D.linhas.filter((l) => l.d === d); return { d, t: somar(ls), a: somar(ls.filter((l) => l.t === 'a')), c: somar(ls.filter((l) => l.t === 'c')) }; });
+  const maior = Math.max(0.01, ...porDia.map((x) => num1(x.t)));
+  const passo = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000].find((x) => maior / x <= 4) || 100000;
+  const topo = Math.ceil(maior / passo) * passo;
+  const simb = moeda === 'BRL' ? 'R$ ' : 'US$ ';
+  const rot = (v) => simb + (passo < 1 ? v.toFixed(2).replace('.', ',') : fInt.format(v));
+  let linhas = ''; for (let v = passo; v <= topo + 1e-9; v += passo) linhas += `<div class="linha" style="bottom:${v / topo * 100}%"><span>${rot(v)}</span></div>`;
+  const cada = dias.length > 20 ? 7 : dias.length > 10 ? 3 : 1;
+  $('#subDias').textContent = `Receita total por dia, de ${dm(de)} a ${dm(D.hoje)}, em ${moeda === 'BRL' ? 'reais' : 'dólares'}. Passe o dedo ou o mouse numa barra para ver o dia.`;
+  $('#dias').innerHTML = `<div class="grafico"><div class="plot">${linhas}<div class="cols">${porDia.map((x) => `<button class="${x.d === D.hoje ? 'hoje' : ''}" aria-label="${diaSemana(x.d)} ${dm(x.d)}: ${v1(x.t)}" data-dica="${diaSemana(x.d)} ${dm(x.d)}${x.d === D.hoje ? ' (hoje, parcial)' : ''}\nTotal ${v1(x.t)} · ${v2(x.t)}\nAnúncios ${v1(x.a)}\nCompras ${v1(x.c)}"><i style="height:${Math.max(0, num1(x.t)) / topo * 100}%"></i></button>`).join('')}</div></div>
+    <div class="eixo-x">${dias.map((d, i) => `<span>${(dias.length - 1 - i) % cada === 0 ? dm(d) : ''}</span>`).join('')}</div></div>
+    <div class="legenda"><span><i class="sw" style="background:var(--col)"></i>dia fechado</span><span><i class="sw" style="background:var(--col-hoje)"></i>hoje (parcial, ainda sobe)</span></div>
+    <details><summary>Ver em tabela</summary><table><thead><tr><th>Dia</th><th>Anúncios</th><th>Compras</th><th>Total</th></tr></thead><tbody>${
+      porDia.slice().reverse().map((x) => `<tr><td>${diaHtml(x.d, dm(x.d))}</td><td>${v1(x.a)}</td><td>${v1(x.c)}</td><td>${v1(x.t)}<small>${v2(x.t)}</small></td></tr>`).join('')
+    }</tbody></table></details>`;
+}
+
+const hora = (iso) => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+function quando(iso) {
+  const d = new Date(iso), hoje = new Date();
+  const mesmoDia = d.toDateString() === hoje.toDateString();
+  return (mesmoDia ? 'hoje' : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })) + ' às ' + hora(iso);
+}
+function haQuanto(iso) {
+  const min = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
+  if (min < 1) return 'agora mesmo';
+  if (min < 60) return `há ${min} min`;
+  const h = Math.floor(min / 60);
+  return h < 48 ? `há ${h} h${min % 60 && h < 6 ? ' ' + (min % 60) + ' min' : ''}` : `há ${Math.floor(h / 24)} dias`;
+}
+function desenharRelogio() {
+  if (!D) return;
+  const velho = Date.now() - Date.parse(D.geradoEm) > 100 * 60000;
+  $('#atualizado').innerHTML = `<span class="ponto${velho ? ' velho' : ''}"></span><span>Atualizado ${quando(D.geradoEm)} · ${haQuanto(D.geradoEm)}</span>`;
+}
+function desenharAvisos() {
+  const avisos = [];
+  const min = (Date.now() - Date.parse(D.geradoEm)) / 60000;
+  if (min > 100) avisos.push(`Sem atualização ${haQuanto(D.geradoEm)}. O computador que busca os números pode estar desligado ou sem internet.`);
+  const ad = D.fontes.admob;
+  if (ad && !ad.ok) avisos.push(ad.pendente ? 'O AdMob ainda não foi ligado ao painel: falta o login do Google no computador.' : `A última busca no AdMob falhou; os números de anúncios são de ${ad.atualizadoEm ? quando(ad.atualizadoEm) : 'antes'}. Motivo: ${ad.erro}`);
+  $('#avisos').innerHTML = avisos.map((t) => `<div class="faixa" role="status">${ic('alerta')}<span><b>Atenção.</b> ${esc(t)}</span></div>`).join('');
+}
+function desenharEstado() {
+  const nomes = { admob: 'Anúncios (AdMob)', apple: 'Compras e downloads na App Store', play: 'Compras na Google Play', playinst: 'Instalações na Google Play', gads: 'Investimento em anúncios (Google Ads)', appleuso: 'Uso dos apps na Apple (sessões e retenção)' };
+  $('#estado').innerHTML = Object.entries(D.fontes).map(([k, f]) => {
+    if (f.ok) return `<li class="ok">${ic('ok')}<span><b>${nomes[k] || k}</b>: ${k === 'admob' ? 'buscado ' + quando(f.atualizadoEm) : (f.ate ? (k === 'gads' ? 'gastos até ' : 'relatórios até ') + dm(f.ate) : k === 'gads' ? 'nenhum gasto até agora' : k === 'playinst' ? 'nenhuma instalação nos relatórios até agora' : 'nenhuma venda nos relatórios até agora') + ', buscado ' + quando(f.atualizadoEm)}</span></li>`;
+    if (f.pendente) return `<li class="pend">${ic('espera')}<span><b>${nomes[k] || k}</b>: ainda não ligado (${esc(f.erro)})</span></li>`;
+    return `<li class="falha">${ic('alerta')}<span><b>${nomes[k] || k}</b>: a última busca falhou${f.atualizadoEm ? '; valendo os números de ' + quando(f.atualizadoEm) : ''}. ${esc(f.erro)}</span></li>`;
+  }).join('');
+  $('#rodape').textContent = `Câmbio usado em todos os dias: 1 dólar = ${real(D.cambio.usdBrl)} (cotação de ${dm(D.cambio.data)}${D.cambio.antigo ? ', a última que consegui' : ''}, ${D.cambio.fonte}). Os valores do AdMob vêm em ${D.moedaConta === 'BRL' ? 'reais' : 'dólares'}, no fuso ${D.fuso}; a outra moeda é conversão. Este painel é para acompanhar: o fechamento do mês continua na planilha Controle Financeiro, com os valores realmente pagos.`;
+}
+
+// ---------- visão Tabela: linhas e colunas, com filtro de datas ----------
+const ORDEM_DIMS = ['d', 'j', 'p', 'f', 'fm'];
+const formatoDe = (l) => (l.t === 'c' ? 'Compra' : (l.fm || 'Outro'));
+const plataformaDe = (p) => (p === 'ios' ? 'iOS' : p === 'android' ? 'Android' : 'Sem plataforma');
+const diasEntre = (de, ate) => Math.round((Date.parse(ate + 'T12:00:00Z') - Date.parse(de + 'T12:00:00Z')) / 86400000) + 1;
+const dataBR = (iso) => iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4);
+const num = (v, casas) => v.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
+let tabelaAtual = null; // o que está na tela, para copiar e baixar
+
+const resumoHtml = (principal, sob, itens) => `<div class="r-pri"><b>${principal}</b><span>${sob}</span></div><dl class="r-itens">${itens.map(([r, v]) => `<div><dt>${esc(r)}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+
+function faixaDoPreset(p) {
+  const h = D.hoje, inicio = D.desde || (D.linhas.length ? D.linhas[0].d : h);
+  const mes = h.slice(0, 8) + '01', fimAnt = somaDias(mes, -1);
+  switch (p) {
+    case 'hoje': return [h, h];
+    case 'ontem': return [somaDias(h, -1), somaDias(h, -1)];
+    case 'd7': return [somaDias(h, -7), somaDias(h, -1)];   // dias fechados, como no AdMob
+    case 'd30': return [somaDias(h, -30), somaDias(h, -1)];
+    case 'mes': return [mes, h];
+    case 'mesAnt': return [fimAnt.slice(0, 8) + '01', fimAnt];
+    case 'tudo': return [inicio < h ? inicio : h, h];
+  }
+  let de = TB.de || h, ate = TB.ate || h;
+  if (de > ate) [de, ate] = [ate, de];
+  return [de, ate];
+}
+
+function opcoes(sel, lista, atual) { // lista = [[valor, texto]]
+  const html = '<option value="">Todos</option>' + lista.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
+  if (sel.dataset.html !== html) { sel.innerHTML = html; sel.dataset.html = html; }
+  sel.value = lista.some(([v]) => v === atual) ? atual : '';
+  return sel.value;
+}
+
+function desenharTabela() {
+  const nomeJogo = Object.fromEntries(D.jogos.map((j) => [j.id, j.nome]));
+  const DIM = {
+    d: { nome: 'Dia', v: (l) => l.d, txt: (v) => `${diaSemana(v)} ${v.slice(0, 4) === D.hoje.slice(0, 4) ? dm(v) : dataBR(v)}${v === D.hoje ? ' (parcial)' : ''}`, html: (v) => diaHtml(v, v.slice(0, 4) === D.hoje.slice(0, 4) ? dm(v) : dataBR(v)), csv: dataBR },
+    j: { nome: 'Jogo', v: (l) => l.j, txt: (v) => nomeJogo[v] || v, html: (v) => iconeDe(v) + esc(nomeJogo[v] || v) },
+    p: { nome: 'Plataforma', v: (l) => l.p || '', txt: plataformaDe },
+    f: { nome: 'Fonte', v: nomeFonte, txt: (v) => v, html: (v) => `<span class="sw" style="background:${infoFonte(v).cor};margin-right:8px"></span>${esc(v)}` },
+    fm: { nome: 'Formato', v: formatoDe, txt: (v) => v },
+    camp: { nome: 'Campanha', v: (l) => l.camp || '', txt: (v) => v || 'Sem nome' },
+  };
+  // filtros
+  TB.dims = ORDEM_DIMS.filter((k) => TB.dims.includes(k));
+  if (!D.jogos.some((j) => j.id === TB.j)) TB.j = '';
+  $('#tbJogos').innerHTML = [{ id: '', nome: 'Todos' }, ...D.jogos].map((j) => `<button data-tbjogo="${esc(j.id)}" aria-pressed="${j.id === TB.j}">${iconeDe(j.id)}${esc(j.nome)}</button>`).join('');
+  TB.f = opcoes($('#tbF'), porFonte(D.linhas).map((f) => [f.nome, f.nome]), TB.f);
+  TB.p = opcoes($('#tbP'), [...new Set([...D.linhas, ...(D.instalacoes || []), ...(D.retencao || []), ...(D.custos || [])].map((l) => l.p || ''))].sort().map((p) => [p, plataformaDe(p)]).filter(([p]) => p), TB.p);
+  TB.fm = opcoes($('#tbFm'), [...new Set(D.linhas.map(formatoDe))].sort((a, b) => a.localeCompare(b, 'pt-BR')).map((x) => [x, x]), TB.fm);
+  const [de, ate] = faixaDoPreset(TB.preset);
+  const inicioDados = D.desde || (D.linhas.length ? D.linhas[0].d : D.hoje);
+  for (const [id, v] of [['#tbDe', de], ['#tbAte', ate]]) { const c = $(id); if (c.value !== v) c.value = v; c.min = inicioDados; c.max = D.hoje; }
+  document.querySelectorAll('[data-preset]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.preset === TB.preset)));
+  if (!(TB.modo in SUFIXO)) TB.modo = 'receita';
+  document.querySelectorAll('[data-modo]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.modo === TB.modo)));
+  document.querySelectorAll('[data-so]').forEach((el) => { el.hidden = el.dataset.so !== TB.modo; }); // controles que só valem num dos modos
+  document.querySelectorAll('[data-dim]').forEach((b) => b.setAttribute('aria-pressed', String(TB['dims' + SUFIXO[TB.modo]].includes(b.dataset.dim))));
+  if (TB.modo === 'downloads') { desenharTabelaDownloads(DIM, de, ate, inicioDados); salvarTB(); return; }
+  if (TB.modo === 'retencao') { desenharTabelaRetencao(DIM, de, ate); salvarTB(); return; }
+  if (TB.modo === 'investimento') { desenharTabelaInvestimento(DIM, de, ate, inicioDados); salvarTB(); return; }
+
+  // linhas
+  const passa = (l) => (!TB.j || l.j === TB.j) && (!TB.f || nomeFonte(l) === TB.f) && (!TB.p || l.p === TB.p) && (!TB.fm || formatoDe(l) === TB.fm);
+  const base = D.linhas.filter(passa);
+  const doPeriodo = base.filter((l) => l.d >= de && l.d <= ate);
+  const dims = TB.dims, temDia = dims.includes('d'), SEP = '\u0001';
+  const agrupar = (linhas, chaveDe) => { const m = new Map(); for (const l of linhas) { const k = chaveDe(l); if (!m.has(k)) m.set(k, []); m.get(k).push(l); } return m; };
+  const chave = (l) => dims.map((k) => DIM[k].v(l)).join(SEP);
+  const total = somar(doPeriodo);
+  const linhas = [...agrupar(doPeriodo, chave)].map(([k, ls]) => ({ k, vals: dims.length ? k.split(SEP) : [], s: somar(ls) }));
+
+  // variação: com "Dia" nas linhas compara com o dia anterior; sem "Dia", com o período anterior de mesmo tamanho
+  const n = diasEntre(de, ate), antDe = somaDias(de, -n), antAte = somaDias(de, -1);
+  const anterior = temDia
+    ? agrupar(base.filter((l) => l.d >= somaDias(de, -1) && l.d < ate), (l) => dims.map((k) => (k === 'd' ? somaDias(l.d, 1) : DIM[k].v(l))).join(SEP))
+    : agrupar(base.filter((l) => l.d >= antDe && l.d <= antAte), chave);
+  const variacao = (atual, antes, dia) => {
+    // hoje é parcial (não se compara com dia ou período cheio) e antes do início dos dados não há base
+    if (temDia ? (dia === D.hoje || somaDias(dia, -1) < inicioDados) : (ate >= D.hoje || antDe < inicioDados)) return null;
+    return antes && antes.usd > 0.000001 ? (atual.usd - antes.usd) / antes.usd * 100 : null;
+  };
+  for (const r of linhas) r.var = variacao(r.s, anterior.has(r.k) ? somar(anterior.get(r.k)) : null, temDia ? r.vals[dims.indexOf('d')] : null);
+  const varTotal = temDia || antDe < inicioDados || ate >= D.hoje ? null
+    : (() => { const a = somar(base.filter((l) => l.d >= antDe && l.d <= antAte)); return a.usd > 0.000001 ? (total.usd - a.usd) / a.usd * 100 : null; })();
+
+  // ordenação
+  const temUn = D.linhas.some((l) => l.t === 'c');
+  const medidas = { r1: (r) => num1(r.s), r2: (r) => (moeda === 'BRL' ? r.s.usd : r.s.brl), pct: (r) => r.s.usd, imp: (r) => r.s.imp, ecpm: (r) => (ecpm(r.s) ? ecpm(r.s).usd : -1), un: (r) => r.s.un, var: (r) => (r.var === null ? -Infinity : r.var) };
+  if (!(dims.includes(TB.col) || medidas[TB.col])) { TB.col = temDia ? 'd' : 'r1'; TB.dir = -1; }
+  const i = dims.indexOf(TB.col);
+  linhas.sort((a, b) => {
+    const c = i >= 0 ? (TB.col === 'd' ? (a.vals[i] < b.vals[i] ? -1 : a.vals[i] > b.vals[i] ? 1 : 0) : DIM[TB.col].txt(a.vals[i]).localeCompare(DIM[TB.col].txt(b.vals[i]), 'pt-BR')) : medidas[TB.col](a) - medidas[TB.col](b);
+    return c * TB.dir || b.s.usd - a.s.usd || (a.k < b.k ? -1 : 1); // empate: maior receita primeiro
+  });
+  const maiorPct = Math.max(0, ...linhas.map((r) => r.s.usd)) / (total.usd > 0.000001 ? total.usd : 1) * 100;
+
+  // desenho
+  const [m1, m2] = moeda === 'BRL' ? ['R$', 'US$'] : ['US$', 'R$'];
+  const cols = [...dims.map((k) => [k, DIM[k].nome, true]), ['r1', 'Receita ' + m1], ['r2', 'Receita ' + m2], ['pct', '% do total'], ['imp', 'Impressões'], ['ecpm', 'eCPM ' + m1], ...(temUn ? [['un', 'Unidades']] : []), ['var', temDia ? 'Var. vs. dia anterior' : 'Var. vs. período anterior']];
+  const seta = (c) => ic(TB.col === c && TB.dir > 0 ? 'ord-asc' : 'ord-desc');
+  const celVar = (v) => (v === null ? '<span class="nd">–</span>' : variacaoHtml(v));
+  const medidasHtml = (s, pct, v, comBarra) => {
+    const e = ecpm(s);
+    const nada = '<span class="nd">–</span>';
+    // a barrinha do % é relativa à maior linha da tabela (a maior ocupa a largura toda)
+    return `<td>${v1(s)}</td><td>${v2(s)}</td><td>${pct === null ? nada : num(pct, 1) + '%'}${comBarra && pct > 0 && maiorPct > 0 ? `<div class="pctbar" style="width:${Math.max(3, Math.min(100, pct / maiorPct * 100))}%"></div>` : ''}</td>
+      <td>${s.imp ? fInt.format(s.imp) : nada}</td><td>${e ? v1(e) : nada}</td>${temUn ? `<td>${s.un ? fInt.format(s.un) : nada}</td>` : ''}<td>${celVar(v)}</td>`;
+  };
+  const pctDe = (s) => (total.usd > 0.000001 ? s.usd / total.usd * 100 : null);
+  const media = { usd: total.usd / n, brl: total.brl / n, imp: Math.round(total.imp / n), un: Math.round(total.un / n * 10) / 10 };
+  const vazio = dims.length || 1, semDims = !dims.length; // sem nenhuma divisão marcada, a tabela vira uma linha só
+  $('#tb').innerHTML = `<thead><tr>${semDims ? '<th class="esq"><button disabled>Linha</button></th>' : ''}${cols.map(([c, nome, esq]) => `<th class="${esq ? 'esq' : ''}" ${TB.col === c ? `aria-sort="${TB.dir > 0 ? 'ascending' : 'descending'}"` : ''}><button data-ordem="${c}">${esc(nome)}${seta(c)}</button></th>`).join('')}</tr></thead>
+    <tbody>${linhas.length ? linhas.map((r) => `<tr>${semDims ? '<td class="esq">Tudo junto</td>' : dims.map((k, x) => `<td class="esq">${DIM[k].html ? DIM[k].html(r.vals[x]) : esc(DIM[k].txt(r.vals[x]))}</td>`).join('')}${medidasHtml(r.s, pctDe(r.s), r.var, true)}</tr>`).join('')
+      : `<tr><td class="esq nd" colspan="${cols.length + (semDims ? 1 : 0)}">Nenhum número neste período com estes filtros.</td></tr>`}</tbody>
+    <tfoot><tr><td class="esq" colspan="${vazio}">Total</td>${medidasHtml(total, total.usd > 0.000001 ? 100 : null, varTotal, false)}</tr>
+    <tr><td class="esq" colspan="${vazio}">Média por dia (${n} ${n === 1 ? 'dia' : 'dias'})</td><td>${v1(media)}</td><td>${v2(media)}</td><td></td><td>${fInt.format(media.imp)}</td><td></td>${temUn ? `<td>${num(media.un, 1)}</td>` : ''}<td></td></tr></tfoot>`;
+
+  const e = ecpm(total);
+  $('#tbResumo').innerHTML = resumoHtml(v1(total), v2(total), [['Impressões', fInt.format(total.imp)], ['eCPM', e ? v1(e) : '–'], ['Média por dia', v1(media)], ['Período', `${dataBR(de)}${de === ate ? '' : ' a ' + dataBR(ate)}`], ['Linhas', fInt.format(linhas.length)]]);
+  $('#tbNota').innerHTML = (ate >= D.hoje ? '<b style="color:var(--tinta)">O período inclui hoje: os números de hoje são estimativas e ainda sobem.</b> ' : '') +
+    `Toque no título de uma coluna para ordenar; no celular, arraste a tabela para o lado para ver as outras colunas. "% do total" é a parte de cada linha na receita do período. A variação compara com ${temDia ? 'o dia anterior' : 'os ' + n + ' dias imediatamente anteriores'}; aparece "–" quando não há base (dia parcial, sem receita antes, ou antes de ${dataBR(inicioDados)}, quando os dados começam).`;
+
+  // guarda o que está na tela para "Copiar" e "Baixar CSV" (números no formato brasileiro, sem símbolo de moeda)
+  const pr = moeda === 'BRL' ? ['brl', 'usd'] : ['usd', 'brl'];
+  const cru = (s, pct, v) => [num(s[pr[0]], 2), num(s[pr[1]], 2), pct === null ? '' : num(pct, 1), String(s.imp), ecpm(s) ? num(ecpm(s)[pr[0]], 2) : '', ...(temUn ? [String(s.un)] : []), v === null ? '' : num(v, 0)];
+  tabelaAtual = {
+    nome: `receitas_${de}_a_${ate}`,
+    matriz: [
+      [...dims.map((k) => DIM[k].nome), 'Receita ' + m1, 'Receita ' + m2, '% do total', 'Impressões', 'eCPM ' + m1, ...(temUn ? ['Unidades'] : []), 'Variação %'],
+      ...linhas.map((r) => [...dims.map((k, x) => (DIM[k].csv || DIM[k].txt)(r.vals[x])), ...cru(r.s, pctDe(r.s), r.var)]),
+      [...(dims.length ? ['Total', ...dims.slice(1).map(() => '')] : []), ...cru(total, total.usd > 0.000001 ? 100 : null, varTotal)],
+    ],
+  };
+  salvarTB();
+}
+
+// Tabela de downloads: downloads novos, repetidos, atualizações e, ao lado, a receita das mesmas lojas no período.
+function desenharTabelaDownloads(DIM, de, ate, inicioDados) {
+  const inst = D.instalacoes || [];
+  const dims = (TB.dimsD = ['d', 'j', 'p'].filter((k) => TB.dimsD.includes(k)));
+  const temDia = dims.includes('d'), SEP = '\u0001', nada = '<span class="nd">–</span>';
+  const passa = (l) => (!TB.j || l.j === TB.j) && (!TB.p || l.p === TB.p);
+  const base = inst.filter(passa);
+  const doPeriodo = base.filter((l) => l.d >= de && l.d <= ate);
+  const lojas = new Set(inst.map((l) => l.p)); // a receita ao lado só conta as plataformas que têm downloads no painel
+  const receitas = D.linhas.filter((l) => passa(l) && lojas.has(l.p) && l.d >= de && l.d <= ate);
+  const chave = (l) => dims.map((k) => DIM[k].v(l)).join(SEP);
+  const agrupar = (ls, chaveDe) => { const m = new Map(); for (const l of ls) { const k = chaveDe(l); if (!m.has(k)) m.set(k, []); m.get(k).push(l); } return m; };
+  const somarInst = (ls) => { const s = { novos: 0, redown: 0, atual: 0, desinst: 0 }; for (const l of ls) for (const c in s) s[c] += l[c] || 0; return s; };
+  const gi = agrupar(doPeriodo, chave), gr = agrupar(receitas, chave);
+  const linhas = [...new Set([...gi.keys(), ...gr.keys()])].map((k) => ({ k, vals: dims.length ? k.split(SEP) : [], i: somarInst(gi.get(k) || []), s: somar(gr.get(k) || []) }));
+  const total = somarInst(doPeriodo), totalR = somar(receitas);
+  const temDesinst = inst.some((l) => l.desinst);
+
+  // variação dos downloads novos: com "Dia" compara com o dia anterior; sem "Dia", com o período anterior de mesmo tamanho
+  const n = diasEntre(de, ate), antDe = somaDias(de, -n), antAte = somaDias(de, -1);
+  const anterior = temDia
+    ? agrupar(base.filter((l) => l.d >= somaDias(de, -1) && l.d < ate), (l) => dims.map((k) => (k === 'd' ? somaDias(l.d, 1) : DIM[k].v(l))).join(SEP))
+    : agrupar(base.filter((l) => l.d >= antDe && l.d <= antAte), chave);
+  for (const r of linhas) {
+    const dia = temDia ? r.vals[dims.indexOf('d')] : null;
+    const semBase = temDia ? (dia === D.hoje || somaDias(dia, -1) < inicioDados) : (ate >= D.hoje || antDe < inicioDados);
+    const antes = anterior.has(r.k) ? somarInst(anterior.get(r.k)).novos : 0;
+    r.var = semBase || !antes ? null : (r.i.novos - antes) / antes * 100;
+  }
+
+  const porDownload = (s, i) => (i.novos > 0 ? { usd: s.usd / i.novos, brl: s.brl / i.novos } : null);
+  const medidas = { novos: (r) => r.i.novos, pct: (r) => r.i.novos, redown: (r) => r.i.redown, atual: (r) => r.i.atual, desinst: (r) => r.i.desinst, r1: (r) => num1(r.s), rpd: (r) => (porDownload(r.s, r.i) ? porDownload(r.s, r.i).usd : -1), var: (r) => (r.var === null ? -Infinity : r.var) };
+  if (!(dims.includes(TB.colD) || medidas[TB.colD])) { TB.colD = temDia ? 'd' : 'novos'; TB.dirD = -1; }
+  const x = dims.indexOf(TB.colD);
+  linhas.sort((a, b) => {
+    const c = x >= 0 ? (TB.colD === 'd' ? (a.vals[x] < b.vals[x] ? -1 : a.vals[x] > b.vals[x] ? 1 : 0) : DIM[TB.colD].txt(a.vals[x]).localeCompare(DIM[TB.colD].txt(b.vals[x]), 'pt-BR')) : medidas[TB.colD](a) - medidas[TB.colD](b);
+    return c * TB.dirD || b.i.novos - a.i.novos || (a.k < b.k ? -1 : 1);
+  });
+
+  const m1 = moeda === 'BRL' ? 'R$' : 'US$';
+  const cols = [...dims.map((k) => [k, DIM[k].nome, true]), ['novos', 'Downloads novos'], ['pct', '% do total'], ['redown', 'Downloads repetidos'], ['atual', 'Atualizações'], ...(temDesinst ? [['desinst', 'Desinstalações']] : []), ['r1', 'Receita ' + m1], ['rpd', 'Receita por download novo'], ['var', temDia ? 'Var. vs. dia anterior' : 'Var. vs. período anterior']];
+  const seta = (c) => ic(TB.colD === c && TB.dirD > 0 ? 'ord-asc' : 'ord-desc');
+  const celVar = (v) => (v === null ? nada : variacaoHtml(v));
+  const maior = Math.max(0, ...linhas.map((r) => r.i.novos));
+  const inteiro = (v) => (v ? fInt.format(v) : nada);
+  const celulas = (i, s, v, comBarra) => {
+    const pct = total.novos > 0 ? i.novos / total.novos * 100 : null, rpd = porDownload(s, i);
+    return `<td>${inteiro(i.novos)}</td><td>${pct === null ? nada : num(pct, 1) + '%'}${comBarra && i.novos > 0 && maior > 0 ? `<div class="pctbar" style="width:${Math.max(3, i.novos / maior * 100)}%"></div>` : ''}</td>
+      <td>${inteiro(i.redown)}</td><td>${inteiro(i.atual)}</td>${temDesinst ? `<td>${inteiro(i.desinst)}</td>` : ''}<td>${v1(s)}</td><td>${rpd ? v1(rpd) : nada}</td><td>${celVar(v)}</td>`;
+  };
+  const semDims = !dims.length, vazio = dims.length || 1;
+  $('#tb').innerHTML = `<thead><tr>${semDims ? '<th class="esq"><button disabled>Linha</button></th>' : ''}${cols.map(([c, nome, esq]) => `<th class="${esq ? 'esq' : ''}" ${TB.colD === c ? `aria-sort="${TB.dirD > 0 ? 'ascending' : 'descending'}"` : ''}><button data-ordem="${c}">${esc(nome)}${seta(c)}</button></th>`).join('')}</tr></thead>
+    <tbody>${linhas.length ? linhas.map((r) => `<tr>${semDims ? '<td class="esq">Tudo junto</td>' : dims.map((k, y) => `<td class="esq">${DIM[k].html ? DIM[k].html(r.vals[y]) : esc(DIM[k].txt(r.vals[y]))}</td>`).join('')}${celulas(r.i, r.s, r.var, true)}</tr>`).join('')
+      : `<tr><td class="esq nd" colspan="${cols.length + (semDims ? 1 : 0)}">Nenhum download neste período com estes filtros.</td></tr>`}</tbody>
+    <tfoot><tr><td class="esq" colspan="${vazio}">Total</td>${celulas(total, totalR, null, false)}</tr>
+    <tr><td class="esq" colspan="${vazio}">Média por dia (${n} ${n === 1 ? 'dia' : 'dias'})</td><td>${num(total.novos / n, 1)}</td><td></td><td>${num(total.redown / n, 1)}</td><td>${num(total.atual / n, 1)}</td>${temDesinst ? `<td>${num(total.desinst / n, 1)}</td>` : ''}<td>${v1({ usd: totalR.usd / n, brl: totalR.brl / n })}</td><td></td><td></td></tr></tfoot>`;
+
+  const nomesLojas = [...new Set(inst.map((l) => l.loja))].join(' e ') || 'nenhuma loja ainda';
+  const ateLoja = inst.length ? inst[inst.length - 1].d : '';
+  $('#tbResumo').innerHTML = resumoHtml(fInt.format(total.novos), total.novos === 1 ? 'download novo' : 'downloads novos', [['Repetidos', fInt.format(total.redown)], ['Atualizações', fInt.format(total.atual)], ['Receita por download novo', porDownload(totalR, total) ? v1(porDownload(totalR, total)) : '–'], ['Período', `${dataBR(de)}${de === ate ? '' : ' a ' + dataBR(ate)}`], ['Linhas', fInt.format(linhas.length)]]);
+  $('#tbNota').innerHTML = `<b style="color:var(--tinta)">Downloads de: ${esc(nomesLojas)}${ateLoja ? ', com dados até ' + dataBR(ateLoja) : ''}.</b> As lojas entregam os downloads com um a dois dias de atraso, então hoje e ontem costumam aparecer vazios. "Download novo" é a primeira vez que a pessoa baixa; "repetido" é quem já tinha baixado antes. A receita ao lado soma anúncios e compras só das plataformas que têm downloads aqui, para a conta "receita por download novo" fazer sentido. Toque no título de uma coluna para ordenar; no celular, arraste a tabela para o lado.`;
+
+  const pr = moeda === 'BRL' ? 'brl' : 'usd';
+  const cru = (i, s, v) => { const rpd = porDownload(s, i); return [String(i.novos), total.novos > 0 ? num(i.novos / total.novos * 100, 1) : '', String(i.redown), String(i.atual), ...(temDesinst ? [String(i.desinst)] : []), num(s[pr], 2), rpd ? num(rpd[pr], 2) : '', v === null ? '' : num(v, 0)]; };
+  tabelaAtual = {
+    nome: `downloads_${de}_a_${ate}`,
+    matriz: [
+      [...dims.map((k) => DIM[k].nome), 'Downloads novos', '% do total', 'Downloads repetidos', 'Atualizações', ...(temDesinst ? ['Desinstalações'] : []), 'Receita ' + m1, 'Receita por download novo', 'Variação %'],
+      ...linhas.map((r) => [...dims.map((k, y) => (DIM[k].csv || DIM[k].txt)(r.vals[y])), ...cru(r.i, r.s, r.var)]),
+      [...(dims.length ? ['Total', ...dims.slice(1).map(() => '')] : []), ...cru(total, totalR, null)],
+    ],
+  };
+}
+
+// Tabela de retenção: de quem instalou num dia, quantos abriram o jogo 1, 3, 7, 14 e 30 dias depois.
+function desenharTabelaRetencao(DIM, de, ate) {
+  const ret = D.retencao || [], MARCOS = [1, 3, 7, 14, 30], SEP = '\u0001', nada = '<span class="nd">–</span>';
+  const dims = (TB.dimsR = ['d', 'j', 'p'].filter((k) => TB.dimsR.includes(k)));
+  const passa = (l) => (!TB.j || l.j === TB.j) && (!TB.p || l.p === TB.p);
+  const base = ret.filter((l) => passa(l) && l.c >= de && l.c <= ate); // o filtro de datas vale para o dia da instalação
+  const ultimo = ret.reduce((m, l) => { const d = somaDias(l.c, l.n); return d > m ? d : m; }, ''); // último dia com uso registrado
+  const valor = { d: (l) => l.c, j: (l) => l.j, p: (l) => l.p };
+  const grupos = new Map(); // linha da tabela → grupos de instalação (jogo, plataforma, dia) → aparelhos ativos por dia
+  for (const l of base) {
+    const k = dims.map((x) => valor[x](l)).join(SEP), ck = [l.j, l.p, l.c].join('|');
+    if (!grupos.has(k)) grupos.set(k, new Map());
+    const g = grupos.get(k); if (!g.has(ck)) g.set(ck, { c: l.c, dias: {} });
+    g.get(ck).dias[l.n] = (g.get(ck).dias[l.n] || 0) + l.a;
+  }
+  // só entram na conta de "N dias depois" os grupos que já têm N dias de vida e um dia zero conhecido
+  const medir = (coortes) => {
+    const m = {};
+    for (const n of MARCOS) {
+      const prontas = coortes.filter((x) => x.dias[0] && somaDias(x.c, n) <= ultimo);
+      const den = prontas.reduce((s, x) => s + x.dias[0], 0), vol = prontas.reduce((s, x) => s + (x.dias[n] || 0), 0);
+      m[n] = den > 0 ? { pct: Math.min(100, vol / den * 100), vol, den } : null;
+    }
+    return { base0: coortes.reduce((s, x) => s + (x.dias[0] || 0), 0), m };
+  };
+  const linhas = [...grupos].map(([k, g]) => ({ k, vals: dims.length ? k.split(SEP) : [], ...medir([...g.values()]) }));
+  const total = medir([...grupos.values()].flatMap((g) => [...g.values()]));
+  const temDia = dims.includes('d');
+  const medidas = { base0: (r) => r.base0, ...Object.fromEntries(MARCOS.map((n) => ['m' + n, (r) => (r.m[n] ? r.m[n].pct : -1)])) };
+  if (!(dims.includes(TB.colR) || medidas[TB.colR])) { TB.colR = temDia ? 'd' : 'base0'; TB.dirR = -1; }
+  const x = dims.indexOf(TB.colR);
+  linhas.sort((a, b) => {
+    const c = x >= 0 ? (TB.colR === 'd' ? (a.vals[x] < b.vals[x] ? -1 : a.vals[x] > b.vals[x] ? 1 : 0) : DIM[TB.colR].txt(a.vals[x]).localeCompare(DIM[TB.colR].txt(b.vals[x]), 'pt-BR')) : medidas[TB.colR](a) - medidas[TB.colR](b);
+    return c * TB.dirR || b.base0 - a.base0 || (a.k < b.k ? -1 : 1);
+  });
+  const nomeDim = (k) => (k === 'd' ? 'Dia da instalação' : DIM[k].nome);
+  const cols = [...dims.map((k) => [k, nomeDim(k), true]), ['base0', 'Aparelhos no dia da instalação'], ...MARCOS.map((n) => ['m' + n, n + (n === 1 ? ' dia depois' : ' dias depois')])];
+  const seta = (c) => ic(TB.colR === c && TB.dirR > 0 ? 'ord-asc' : 'ord-desc');
+  // cada célula ganha um fundo azul mais forte quanto maior a retenção (uma cor só, do claro ao escuro)
+  const cel = (v) => (v ? `<td style="background:color-mix(in srgb, var(--s1) ${Math.round(v.pct * 0.55)}%, transparent)">${num(v.pct, 0)}%<small>${fInt.format(v.vol)} de ${fInt.format(v.den)}</small></td>` : `<td>${nada}</td>`);
+  const celulas = (r) => `<td>${r.base0 ? fInt.format(r.base0) : nada}</td>${MARCOS.map((n) => cel(r.m[n])).join('')}`;
+  const semDims = !dims.length, vazio = dims.length || 1;
+  const motivo = D.fontes.appleuso && !D.fontes.appleuso.ok ? D.fontes.appleuso.erro : 'a Apple ainda não entregou números de uso para este período';
+  $('#tb').innerHTML = `<thead><tr>${semDims ? '<th class="esq"><button disabled>Linha</button></th>' : ''}${cols.map(([c, nome, esq]) => `<th class="${esq ? 'esq' : ''}" ${TB.colR === c ? `aria-sort="${TB.dirR > 0 ? 'ascending' : 'descending'}"` : ''}><button data-ordem="${c}">${esc(nome)}${seta(c)}</button></th>`).join('')}</tr></thead>
+    <tbody>${linhas.length ? linhas.map((r) => `<tr>${semDims ? '<td class="esq">Tudo junto</td>' : dims.map((k, y) => `<td class="esq">${DIM[k].html ? DIM[k].html(r.vals[y]) : esc(DIM[k].txt(r.vals[y]))}</td>`).join('')}${celulas(r)}</tr>`).join('')
+      : `<tr><td class="esq nd" colspan="${cols.length + (semDims ? 1 : 0)}" style="white-space:normal">Ainda não há retenção para mostrar${ret.length ? ' neste período' : ''}: ${esc(motivo)}.</td></tr>`}</tbody>
+    ${linhas.length ? `<tfoot><tr><td class="esq" colspan="${vazio}">Todos os grupos do período</td>${celulas(total)}</tr></tfoot>` : ''}`;
+  const d7 = total.m[7], d1 = total.m[1];
+  $('#tbResumo').innerHTML = resumoHtml(d1 ? num(d1.pct, 0) + '%' : '–', 'voltam no dia seguinte', [['Depois de 7 dias', d7 ? num(d7.pct, 0) + '%' : '–'], ['Aparelhos', fInt.format(total.base0)], ['Instalações de', `${dataBR(de)}${de === ate ? '' : ' a ' + dataBR(ate)}`], ['Linhas', fInt.format(linhas.length)]]);
+  $('#tbNota').innerHTML = `<b style="color:var(--tinta)">Como ler:</b> cada linha é o grupo de aparelhos que instalou o jogo naquele dia; as colunas mostram quantos deles abriram o jogo 1, 3, 7, 14 e 30 dias depois. O filtro de datas vale para o dia da instalação; "–" quer dizer que o grupo ainda não tem essa idade ou que a loja não informou. <b style="color:var(--tinta)">De onde vem:</b> só da App Store (iPhone e iPad)${ultimo ? ', com uso registrado até ' + dataBR(ultimo) : ''}. A Apple conta apenas aparelhos cujo dono aceitou compartilhar dados de uso com desenvolvedores, esconde grupos muito pequenos (menos de 5 aparelhos) e entrega com 1 a 2 dias de atraso; por isso é uma amostra, boa para ver tendência, não um número exato. Android não aparece: a Google Play não entrega retenção, e para tê-la é preciso medir dentro do jogo.`;
+  tabelaAtual = {
+    nome: `retencao_${de}_a_${ate}`,
+    matriz: [
+      [...dims.map(nomeDim), 'Aparelhos no dia da instalação', ...MARCOS.map((n) => `D${n} %`)],
+      ...linhas.map((r) => [...dims.map((k, y) => (DIM[k].csv || DIM[k].txt)(r.vals[y])), String(r.base0), ...MARCOS.map((n) => (r.m[n] ? num(r.m[n].pct, 1) : ''))]),
+      [...(dims.length ? ['Todos', ...dims.slice(1).map(() => '')] : []), String(total.base0), ...MARCOS.map((n) => (total.m[n] ? num(total.m[n].pct, 1) : ''))],
+    ],
+  };
+}
+
+// Tabela de investimento: quanto foi gasto em anúncios pagos (Google Ads) e o que voltou.
+const SITUACAO = { ELIGIBLE: 'no ar', LEARNING: 'no ar, em aprendizado', LIMITED: 'no ar, com limitação', PENDING: 'em análise ou aguardando o início', PAUSED: 'pausada', ENDED: 'encerrada', MISCONFIGURED: 'com problema de configuração', NOT_ELIGIBLE: 'não está rodando', REMOVED: 'removida' };
+function desenharTabelaInvestimento(DIM, de, ate, inicioDados) {
+  const custos = D.custos || [], SEP = '\u0001', nada = '<span class="nd">–</span>';
+  const dims = (TB.dimsI = ['d', 'j', 'p', 'camp'].filter((k) => TB.dimsI.includes(k)));
+  const temDia = dims.includes('d'), porCampanha = dims.includes('camp');
+  const passa = (l) => (!TB.j || l.j === TB.j) && (!TB.p || l.p === TB.p);
+  const base = custos.filter(passa);
+  const doPeriodo = base.filter((l) => l.d >= de && l.d <= ate);
+  // a receita ao lado é a do mesmo jogo e plataforma dos anúncios (um anúncio de Android não explica a receita do iPhone)
+  const anunciados = new Set([...custos.map((l) => l.j + '|' + l.p), ...(D.campanhas || []).map((c) => c.j + '|' + c.plataforma)]);
+  const receitas = D.linhas.filter((l) => passa(l) && anunciados.has(l.j + '|' + l.p) && l.d >= de && l.d <= ate);
+  const agrupar = (ls, chaveDe) => { const m = new Map(); for (const l of ls) { const k = chaveDe(l); if (!m.has(k)) m.set(k, []); m.get(k).push(l); } return m; };
+  const chave = (l) => dims.map((k) => DIM[k].v(l)).join(SEP);
+  const somarC = (ls) => { const s = { usd: 0, brl: 0, imp: 0, cli: 0, conv: 0 }; for (const l of ls) { s.usd += l.usd; s.brl += l.brl; s.imp += l.imp || 0; s.cli += l.cli || 0; s.conv += l.conv || 0; } return s; };
+  const gc = agrupar(doPeriodo, chave), gr = porCampanha ? new Map() : agrupar(receitas, chave);
+  const linhas = [...gc.keys()].map((k) => ({ k, vals: dims.length ? k.split(SEP) : [], c: somarC(gc.get(k)), s: somar(gr.get(k) || []) }));
+  const total = somarC(doPeriodo), totalR = somar(receitas);
+
+  const n = diasEntre(de, ate), antDe = somaDias(de, -n), antAte = somaDias(de, -1);
+  const anterior = temDia
+    ? agrupar(base.filter((l) => l.d >= somaDias(de, -1) && l.d < ate), (l) => dims.map((k) => (k === 'd' ? somaDias(l.d, 1) : DIM[k].v(l))).join(SEP))
+    : agrupar(base.filter((l) => l.d >= antDe && l.d <= antAte), chave);
+  for (const r of linhas) {
+    const dia = temDia ? r.vals[dims.indexOf('d')] : null;
+    const semBase = temDia ? (dia === D.hoje || somaDias(dia, -1) < inicioDados) : (ate >= D.hoje || antDe < inicioDados);
+    const antes = anterior.has(r.k) ? somarC(anterior.get(r.k)).usd : 0;
+    r.var = semBase || antes <= 0.000001 ? null : (r.c.usd - antes) / antes * 100;
+  }
+
+  const porConv = (c) => (c.conv > 0 ? { usd: c.usd / c.conv, brl: c.brl / c.conv } : null);
+  const resultado = (c, s) => ({ usd: s.usd - c.usd, brl: s.brl - c.brl });
+  const retorno = (c, s) => (c.usd > 0.000001 ? s.usd / c.usd * 100 : null);
+  const medidas = { c1: (r) => num1(r.c), pct: (r) => r.c.usd, imp: (r) => r.c.imp, cli: (r) => r.c.cli, ctr: (r) => (r.c.imp ? r.c.cli / r.c.imp : -1), conv: (r) => r.c.conv, cpi: (r) => (porConv(r.c) ? porConv(r.c).usd : -1), rec: (r) => num1(r.s), res: (r) => num1(resultado(r.c, r.s)), ret: (r) => retorno(r.c, r.s) ?? -1, var: (r) => (r.var === null ? -Infinity : r.var) };
+  if (!(dims.includes(TB.colI) || medidas[TB.colI])) { TB.colI = temDia ? 'd' : 'c1'; TB.dirI = -1; }
+  const x = dims.indexOf(TB.colI);
+  linhas.sort((a, b) => {
+    const c = x >= 0 ? (TB.colI === 'd' ? (a.vals[x] < b.vals[x] ? -1 : a.vals[x] > b.vals[x] ? 1 : 0) : DIM[TB.colI].txt(a.vals[x]).localeCompare(DIM[TB.colI].txt(b.vals[x]), 'pt-BR')) : medidas[TB.colI](a) - medidas[TB.colI](b);
+    return c * TB.dirI || b.c.usd - a.c.usd || (a.k < b.k ? -1 : 1);
+  });
+
+  const [m1, m2] = moeda === 'BRL' ? ['R$', 'US$'] : ['US$', 'R$'];
+  const cols = [...dims.map((k) => [k, DIM[k].nome, true]), ['c1', 'Investido ' + m1], ['pct', '% do total'], ['imp', 'Impressões'], ['cli', 'Cliques'], ['ctr', 'Cliques por impressão'], ['conv', 'Instalações'], ['cpi', 'Custo por instalação'],
+    ...(porCampanha ? [] : [['rec', 'Receita ' + m1], ['res', 'Resultado'], ['ret', 'Retorno']]), ['var', temDia ? 'Var. vs. dia anterior' : 'Var. vs. período anterior']];
+  const seta = (c) => ic(TB.colI === c && TB.dirI > 0 ? 'ord-asc' : 'ord-desc');
+  const maior = Math.max(0, ...linhas.map((r) => r.c.usd));
+  const dinheiroSinal = (v) => `<span class="${v.usd > 0.004 ? 'up' : v.usd < -0.004 ? 'down' : ''}">${v1(v)}</span>`;
+  const celulas = (c, s, v, comBarra) => {
+    const pct = total.usd > 0.000001 ? c.usd / total.usd * 100 : null, cpi = porConv(c), ret = retorno(c, s);
+    return `<td>${v1(c)}<small>${v2(c)}</small></td><td>${pct === null ? nada : num(pct, 1) + '%'}${comBarra && c.usd > 0 && maior > 0 ? `<div class="pctbar" style="width:${Math.max(3, c.usd / maior * 100)}%"></div>` : ''}</td>
+      <td>${c.imp ? fInt.format(c.imp) : nada}</td><td>${c.cli ? fInt.format(c.cli) : nada}</td><td>${c.imp ? num(c.cli / c.imp * 100, 2) + '%' : nada}</td><td>${c.conv ? num(c.conv, c.conv % 1 ? 1 : 0) : nada}</td><td>${cpi ? v1(cpi) : nada}</td>
+      ${porCampanha ? '' : `<td>${v1(s)}</td><td>${dinheiroSinal(resultado(c, s))}</td><td>${ret === null ? nada : num(ret, 0) + '%'}</td>`}<td>${v === null ? nada : variacaoHtml(v)}</td>`;
+  };
+  const semDims = !dims.length, vazio = dims.length || 1;
+  const fonte = D.fontes.gads;
+  const motivo = !fonte ? 'o Google Ads não está ligado ao painel' : !fonte.ok ? fonte.erro : (D.campanhas || []).length ? 'as campanhas ainda não tiveram impressões neste período' : 'não há campanhas na conta do Google Ads';
+  $('#tb').innerHTML = `<thead><tr>${semDims ? '<th class="esq"><button disabled>Linha</button></th>' : ''}${cols.map(([c, nome, esq]) => `<th class="${esq ? 'esq' : ''}" ${TB.colI === c ? `aria-sort="${TB.dirI > 0 ? 'ascending' : 'descending'}"` : ''}><button data-ordem="${c}">${esc(nome)}${seta(c)}</button></th>`).join('')}</tr></thead>
+    <tbody>${linhas.length ? linhas.map((r) => `<tr>${semDims ? '<td class="esq">Tudo junto</td>' : dims.map((k, y) => `<td class="esq">${DIM[k].html ? DIM[k].html(r.vals[y]) : esc(DIM[k].txt(r.vals[y]))}</td>`).join('')}${celulas(r.c, r.s, r.var, true)}</tr>`).join('')
+      : `<tr><td class="esq nd" colspan="${cols.length + (semDims ? 1 : 0)}" style="white-space:normal">Nenhum gasto com anúncios neste período: ${esc(motivo)}.</td></tr>`}</tbody>
+    ${linhas.length ? `<tfoot><tr><td class="esq" colspan="${vazio}">Total</td>${celulas(total, totalR, null, false)}</tr>
+    <tr><td class="esq" colspan="${vazio}">Média por dia (${n} ${n === 1 ? 'dia' : 'dias'})</td><td>${v1({ usd: total.usd / n, brl: total.brl / n })}</td><td></td><td>${fInt.format(Math.round(total.imp / n))}</td><td>${num(total.cli / n, 1)}</td><td></td><td>${num(total.conv / n, 1)}</td><td></td>${porCampanha ? '' : `<td>${v1({ usd: totalR.usd / n, brl: totalR.brl / n })}</td><td></td><td></td>`}<td></td></tr></tfoot>` : ''}`;
+
+  const cpiT = porConv(total), retT = retorno(total, totalR);
+  $('#tbResumo').innerHTML = resumoHtml(v1(total), 'investido · ' + v2(total), [['Instalações', total.conv ? num(total.conv, total.conv % 1 ? 1 : 0) : '–'], ['Custo por instalação', cpiT ? v1(cpiT) : '–'], ['Receita no período', v1(totalR)], ['Resultado', dinheiroSinal(resultado(total, totalR))], ['Retorno', retT === null ? '–' : num(retT, 0) + '%'], ['Período', `${dataBR(de)}${de === ate ? '' : ' a ' + dataBR(ate)}`]]);
+  const campanhas = (D.campanhas || []).filter((c) => !TB.j || c.j === TB.j);
+  const nomeJogo = Object.fromEntries(D.jogos.map((j) => [j.id, j.nome]));
+  const dinheiroDe = (v, m) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: m || 'BRL' }).format(v).replace(/\u00a0/g, ' ');
+  $('#tbNota').innerHTML = (campanhas.length ? `<b style="color:var(--tinta)">Campanhas no Google Ads:</b> ${campanhas.map((c) => `${esc(c.nome)} (${esc(nomeJogo[c.j] || c.j)}${c.plataforma ? ', ' + plataformaDe(c.plataforma) : ''}): ${esc(SITUACAO[c.situacao] || (c.estado === 'PAUSED' ? 'pausada' : 'situação não informada'))}${c.inicio ? ', de ' + dataBR(c.inicio) + (c.fim && c.fim < '2037' ? ' a ' + dataBR(c.fim) : ', sem data para acabar') : ''}${c.orcamentoDia ? ', até ' + dinheiroDe(c.orcamentoDia, c.moeda) + ' por dia' : ''}`).join('; ')}. ` : '') +
+    `<b style="color:var(--tinta)">Como ler:</b> "Investido" é o que o Google Ads cobrou pelos anúncios; "Instalações" são as conversões que o Google Ads contou. "Receita" é toda a receita (anúncios e compras) do mesmo jogo e da mesma plataforma anunciada, nos mesmos dias; "Resultado" é receita menos investido, e "Retorno" é quanto voltou para cada 100 investidos. Não dá para saber quanto dessa receita veio de quem clicou no anúncio: quem instala hoje continua gerando receita nos dias seguintes, então o retorno de um dia só engana; olhe períodos maiores.${porCampanha ? ' Com "Campanha" marcada, a receita some da tabela, porque ela não pode ser dividida entre campanhas.' : ''} O Google Ads cobra em ${D.campanhas && D.campanhas[0] && D.campanhas[0].moeda === 'USD' ? 'dólares' : 'reais'}; a outra moeda é conversão pelo câmbio do rodapé.`;
+
+  const pr = moeda === 'BRL' ? 'brl' : 'usd';
+  const cru = (c, s, v) => { const cpi = porConv(c), ret = retorno(c, s); return [num(c[pr], 2), total.usd > 0.000001 ? num(c.usd / total.usd * 100, 1) : '', String(c.imp), String(c.cli), c.imp ? num(c.cli / c.imp * 100, 2) : '', num(c.conv, 1), cpi ? num(cpi[pr], 2) : '', ...(porCampanha ? [] : [num(s[pr], 2), num(resultado(c, s)[pr], 2), ret === null ? '' : num(ret, 0)]), v === null ? '' : num(v, 0)]; };
+  tabelaAtual = {
+    nome: `investimento_${de}_a_${ate}`,
+    matriz: [
+      [...dims.map((k) => DIM[k].nome), 'Investido ' + m1, '% do total', 'Impressões', 'Cliques', 'Cliques por impressão %', 'Instalações', 'Custo por instalação ' + m1, ...(porCampanha ? [] : ['Receita ' + m1, 'Resultado ' + m1, 'Retorno %']), 'Variação %'],
+      ...linhas.map((r) => [...dims.map((k, y) => (DIM[k].csv || DIM[k].txt)(r.vals[y])), ...cru(r.c, r.s, r.var)]),
+      [...(dims.length ? ['Total', ...dims.slice(1).map(() => '')] : []), ...cru(total, totalR, null)],
+    ],
+  };
+}
+
+function avisarTabela(texto) { const m = $('#tbMsg'); m.textContent = texto; clearTimeout(avisarTabela.t); avisarTabela.t = setTimeout(() => { m.textContent = ''; }, 4000); }
+$('#tbCopiar').addEventListener('click', async () => {
+  if (!tabelaAtual) return;
+  const texto = tabelaAtual.matriz.map((l) => l.join('\t')).join('\n');
+  try { await navigator.clipboard.writeText(texto); avisarTabela('Copiado. Cole na planilha com Ctrl+V.'); }
+  catch { // sem permissão de área de transferência (por exemplo, página aberta direto do arquivo em alguns navegadores)
+    const a = document.createElement('textarea'); a.value = texto; document.body.appendChild(a); a.select();
+    const ok = document.execCommand('copy'); a.remove(); avisarTabela(ok ? 'Copiado. Cole na planilha com Ctrl+V.' : 'Não consegui copiar; use "Baixar CSV".');
+  }
+});
+$('#tbCsv').addEventListener('click', () => {
+  if (!tabelaAtual) return;
+  const csv = '﻿' + tabelaAtual.matriz.map((l) => l.map((c) => (/[";\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c)).join(';')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = tabelaAtual.nome + '.csv';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); avisarTabela('Arquivo ' + a.download + ' baixado.');
+});
+document.addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.id === 'tbDe' || t.id === 'tbAte') {
+    if (!$('#tbDe').value || !$('#tbAte').value) return;
+    TB.preset = 'custom'; TB.de = $('#tbDe').value; TB.ate = $('#tbAte').value; desenhar();
+  } else if (t.dataset && t.dataset.filtro) { TB[t.dataset.filtro] = t.value; desenhar(); }
+});
+
+// ---------- cliques ----------
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-periodo],[data-moeda],[data-jogo],[data-vista],[data-preset],[data-dim],[data-ordem],[data-tbjogo],[data-modo]');
+  if (!t || !D) return;
+  if (t.dataset.tbjogo !== undefined) TB.j = t.dataset.tbjogo;
+  if (t.dataset.periodo) { periodo = t.dataset.periodo; guarda.por('pr_periodo', periodo); }
+  if (t.dataset.moeda) { moeda = t.dataset.moeda; guarda.por('pr_moeda', moeda); }
+  if (t.dataset.jogo) jogoFormato = t.dataset.jogo;
+  if (t.dataset.vista) { vista = t.dataset.vista; guarda.por('pr_vista', vista); }
+  if (t.dataset.preset) TB.preset = t.dataset.preset;
+  if (t.dataset.modo) TB.modo = t.dataset.modo;
+  const sx = SUFIXO[TB.modo] ?? '', kd = 'dims' + sx, kc = 'col' + sx, kr = 'dir' + sx; // cada modo guarda as suas escolhas
+  if (t.dataset.dim) TB[kd] = TB[kd].includes(t.dataset.dim) ? TB[kd].filter((k) => k !== t.dataset.dim) : [...TB[kd], t.dataset.dim];
+  if (t.dataset.ordem) { if (TB[kc] === t.dataset.ordem) TB[kr] = -TB[kr]; else { TB[kc] = t.dataset.ordem; TB[kr] = [...ORDEM_DIMS, 'camp'].includes(TB[kc]) && TB[kc] !== 'd' ? 1 : -1; } }
+  const foco = t.dataset.periodo ? `[data-periodo="${t.dataset.periodo}"]` : t.dataset.jogo ? `[data-jogo="${t.dataset.jogo}"]` : t.dataset.ordem ? `[data-ordem="${t.dataset.ordem}"]` : t.dataset.tbjogo !== undefined ? `[data-tbjogo="${t.dataset.tbjogo}"]` : null;
+  desenhar();
+  if (foco) { const el = document.querySelector(foco); if (el) el.focus({ preventScroll: true }); }
+});
+
+// ---------- dica flutuante (mouse, toque e teclado) ----------
+const dica = $('#dica');
+function mostrarDica(el) {
+  dica.textContent = el.dataset.dica; dica.style.display = 'block';
+  const r = el.getBoundingClientRect(), w = dica.offsetWidth, h = dica.offsetHeight;
+  dica.style.left = Math.min(window.innerWidth - w - 8, Math.max(8, r.left + r.width / 2 - w / 2)) + 'px';
+  dica.style.top = (r.top - h - 8 > 4 ? r.top - h - 8 : r.bottom + 8) + 'px';
+}
+const esconderDica = () => { dica.style.display = 'none'; };
+document.addEventListener('pointerover', (e) => { const el = e.target.closest('[data-dica]'); if (el) mostrarDica(el); else esconderDica(); });
+document.addEventListener('focusin', (e) => { const el = e.target.closest('[data-dica]'); if (el) mostrarDica(el); else esconderDica(); });
+document.addEventListener('pointerdown', (e) => { const el = e.target.closest('[data-dica]'); if (el) mostrarDica(el); else esconderDica(); });
+window.addEventListener('scroll', esconderDica, { passive: true });
+
+// ---------- busca dos dados ----------
+function carregarScript(src) {
+  return new Promise((ok) => {
+    const s = document.createElement('script');
+    s.src = src + '?t=' + Date.now();
+    s.onload = () => { s.remove(); ok(true); }; s.onerror = () => { s.remove(); ok(false); };
+    document.head.appendChild(s);
+  });
+}
+const deB64 = (t) => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+async function decifrar(pacote, chaveTexto) {
+  const chave = await crypto.subtle.importKey('raw', deB64(chaveTexto), 'AES-GCM', false, ['decrypt']);
+  const claro = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: deB64(pacote.iv) }, chave, deB64(pacote.ct));
+  const texto = await new Response(new Blob([claro]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+  return JSON.parse(texto);
+}
+function pedirChave(mensagem) {
+  $('#painel').hidden = true; $('#porta').hidden = false; $('#portaErro').textContent = mensagem || '';
+}
+async function buscar() {
+  ultimaBusca = Date.now();
+  if (modo !== 'cifrado') {
+    window.DADOS = undefined;
+    if (await carregarScript('dados/dados.js') && window.DADOS) { modo = 'local'; return window.DADOS; }
+  }
+  if (modo !== 'local') {
+    window.DADOS_CIFRADOS = undefined;
+    if (await carregarScript('dados.enc.js') && window.DADOS_CIFRADOS) {
+      modo = 'cifrado';
+      const chave = guarda.ler('pr_chave');
+      if (!chave) { pedirChave(''); return null; }
+      try { return await decifrar(window.DADOS_CIFRADOS, chave); } catch { pedirChave('Essa chave não abre o painel. Abra de novo pelo link secreto.'); return null; }
+    }
+  }
+  return undefined; // não achou nada (sem internet, ou a primeira coleta ainda não rodou)
+}
+async function atualizar() {
+  const novo = await buscar();
+  if (novo) { D = novo; $('#porta').hidden = true; $('#painel').hidden = false; desenhar(); }
+  else if (novo === undefined && !D) {
+    $('#painel').hidden = false;
+    $('#atualizado').textContent = 'Ainda não há números. No computador, rode: node coletor.mjs coletar';
+  }
+}
+
+// ---------- tema claro / escuro ----------
+function aplicarTema(tema, guardar) {
+  document.documentElement.setAttribute('data-theme', tema);
+  if (guardar) guarda.por('pr_tema', tema);
+  $('#metaTema').content = tema === 'dark' ? '#0c0c0d' : '#f4f4f2';
+  document.querySelectorAll('[data-tema]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tema === tema)));
+}
+aplicarTema(document.documentElement.getAttribute('data-theme') || 'light', false);
+document.querySelectorAll('[data-tema]').forEach((b) => b.addEventListener('click', () => aplicarTema(b.dataset.tema, true)));
+// sem escolha guardada, acompanha o aparelho se ele mudar de claro para escuro
+if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => { if (!guarda.ler('pr_tema')) aplicarTema(e.matches ? 'dark' : 'light', false); });
+
+// ---------- botão Atualizar ----------
+// No computador (página aberta do arquivo), pede ao atualizador local uma coleta na hora. Na página publicada
+// (celular), não há como mandar o computador buscar: o botão só recarrega a última publicação.
+const ATUALIZADOR = 'http://127.0.0.1:8377';
+const paginaLocal = location.protocol === 'file:' || /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+async function atualizarAgora() {
+  const bt = $('#btAtualizar'), msg = $('#msgAtu');
+  if (bt.disabled) return;
+  const antes = D && D.geradoEm;
+  bt.disabled = true; bt.querySelector('span').textContent = 'Atualizando…';
+  msg.textContent = paginaLocal ? 'Buscando números novos no AdMob e nas lojas. Leva uns 20 segundos.' : 'Buscando a última publicação…';
+  let texto = '';
+  if (paginaLocal) {
+    try {
+      const r = await fetch(ATUALIZADOR + '/atualizar', { method: 'POST', signal: AbortSignal.timeout(300000) });
+      const j = await r.json();
+      const falhas = Object.values(j.fontes || {}).filter((v) => v === 'erro').length;
+      texto = j.pulou ? 'Os números já tinham sido buscados há menos de um minuto.'
+        : falhas ? `Busca feita, mas ${falhas} ${falhas === 1 ? 'fonte falhou' : 'fontes falharam'}: veja o rodapé.` : 'Números buscados agora.';
+    } catch {
+      texto = 'O atualizador deste computador não respondeu, então recarreguei a última coleta. A coleta automática continua a cada 30 minutos.';
+    }
+  }
+  await atualizar();
+  if (!paginaLocal) {
+    texto = D && D.geradoEm !== antes ? 'Chegou uma publicação mais nova.'
+      : 'Você já está vendo a última publicação. Quem busca os números é o computador, a cada 30 minutos; por aqui não dá para forçar uma busca.';
+  }
+  bt.disabled = false; bt.querySelector('span').textContent = 'Atualizar';
+  msg.textContent = texto;
+  clearTimeout(atualizarAgora.t); atualizarAgora.t = setTimeout(() => { msg.textContent = ''; }, 20000);
+}
+$('#btAtualizar').addEventListener('click', atualizarAgora);
+
+// chave que vem no link secreto (#k=...): guarda no aparelho e some do endereço
+function chaveDoLink() {
+  const m = /[#&]k=([A-Za-z0-9_-]{40,})/.exec(location.hash);
+  if (m) { guarda.por('pr_chave', m[1]); history.replaceState(null, '', location.pathname + location.search); }
+  return !!m;
+}
+chaveDoLink();
+window.addEventListener('hashchange', () => { if (chaveDoLink()) atualizar(); });
+$('#portaEntrar').addEventListener('click', () => {
+  const texto = $('#portaChave').value.trim().replace(/^.*[#&]k=/, '');
+  if (texto) { guarda.por('pr_chave', texto); atualizar(); }
+});
+$('#portaChave').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#portaEntrar').click(); });
+
+atualizar();
+setInterval(atualizar, 5 * 60000);                 // busca números novos a cada 5 minutos
+setInterval(() => { if (D) { desenharRelogio(); desenharAvisos(); } }, 60000); // "há X min"
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - ultimaBusca > 60000) atualizar(); });
+</script>
+</body>
+</html>
